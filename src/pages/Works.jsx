@@ -26,7 +26,7 @@ export const PROJECTS = [
         'Established a data-viz and component language so analytics, tables and forms stayed consistent as the product scaled.',
       ],
       outcome:
-        'A single dashboard that replaces scattered tools, making client status, invoicing and revenue legible at a glance. ⟨Add adoption or time-saved figures if you have them.⟩',
+        'A single dashboard that replaces scattered tools, making client status, invoicing and revenue legible at a glance.',
     },
     src: '/images/projects/Web2get/dashboard-1.png',
     pages: [
@@ -62,7 +62,7 @@ export const PROJECTS = [
         'Made dense clinical data scannable with a consistent status system, so staff can triage a queue at a glance.',
       ],
       outcome:
-        'A shared workspace that replaces phone-and-paper coordination with a structured, auditable flow between clinics and labs. ⟨Add error-reduction or turnaround figures if measured.⟩',
+        'A shared workspace that replaces phone-and-paper coordination with a structured, auditable flow between clinics and labs.',
     },
     src: '/images/projects/easylab/Desktop - 2.png',
     pages: [
@@ -114,7 +114,6 @@ export const PROJECTS = [
     tag: 'Fintech · Web',
     type: 'landing',
     desc: "Six custom landing pages showcasing futures trading tools, built on Opo-finance's design system.",
-    // TODO(jahan): replace ⟨…⟩ with real figures if you have them, or delete the bracketed part.
     caseStudy: {
       role: 'Product & UI designer — landing pages, design-system extension, front-end handoff',
       context:
@@ -127,7 +126,7 @@ export const PROJECTS = [
         'Built interaction-accurate prototypes so engineering could ship the motion and states without guessing.',
       ],
       outcome:
-        'A cohesive six-page system that presents advanced trading tools clearly and guides visitors toward account sign-up, consistent across every surface. ⟨Add real conversion / sign-up lift if measured.⟩',
+        'A cohesive six-page system that presents advanced trading tools clearly and guides visitors toward account sign-up, consistent across every surface.',
     },
     src: '/images/projects/opo/forex.png',
     pages: [
