@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import mockupScreen from '../assets/mockup-screen.jpg'
-import { useScrollProgress, subscribeScroll, useAnimatedTrigger, reducedMotion, seg, easeOut, easeInOut, clamp01 } from './motion'
+import { subscribeScroll, useAnimatedTrigger, reducedMotion, seg, easeOut, easeInOut, clamp01 } from './motion'
 
 /* My three most-loved works, shown on a device that behaves like a real
    Apple product page:
    1. the device rises in, zoomed/cropped for an immersive feel;
-   2. works one & two genie-minimize up behind the TrueDepth camera, which
-      counts them on the right of the housing (1 → 2);
-   3. work three flies in with a spring and STAYS on the desktop (→ 3);
+   2. works one & two genie-minimize up behind the TrueDepth camera, and
+      the next work rises in as each one disappears;
+   3. work three flies in with a spring and STAYS on the desktop;
    4. the cropped device springs out to reveal the full mockup, framed with
       a 40px margin.
-   Placeholder work previews for now — swap with real shots later. */
+   The camera housing shows which work is on screen: 1/3, 2/3, 3/3. */
 
 const MEDIA = 'https://jahan-portfolio-nu.vercel.app'
 
@@ -36,6 +36,90 @@ const ASPECT = 2.169 // mockup-screen.jpg width / height
 
 // spring-ish overshoot easings for the "alive" bounce
 const easeOutBack = (t, s = 1.70158) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2)
+
+/* ── timeline ──────────────────────────────────────────────────────────
+   One position, `pos`, runs from 0 to 3 and drives every window and the
+   counter, so they can never disagree. Each whole number is a resting
+   state and each unit between them is one transition:
+     0 → 1  work 1 genies into the camera, work 2 rises in
+     1 → 2  work 2 genies into the camera, work 3 springs in and stays
+     2 → 3  the cropped device springs out to the full mockup
+   Scrolling back plays the very same frames in reverse, like restoring a
+   window from the Dock. Times below are ms inside a transition. */
+const GENIE_MS = 850 // the minimize itself
+const NEXT_AT = 535 // the next work starts rising once the genie reaches the camera
+const SEGMENT_MS = [NEXT_AT + 550, NEXT_AT + 650, 900]
+const LAST = SEGMENT_MS.length
+
+/* Moves `pos` toward a target at a fixed speed, one transition at a time,
+   in order. A transition that has started always finishes before the
+   motion can turn around, so no effect ever stops or reverses midway. */
+function useTimeline() {
+  const [pos, setPos] = useState(0)
+  const api = useRef(null)
+  if (!api.current) {
+    const s = { pos: 0, target: 0, end: null, dir: 0, raf: 0, last: 0 }
+    const frame = (now) => {
+      let dt = Math.min(now - s.last, 50) // no leap after a hidden tab
+      s.last = now
+      while (dt > 0) {
+        if (s.end === null) {
+          if (s.pos === s.target) break
+          s.dir = s.target > s.pos ? 1 : -1
+          s.end = s.dir > 0 ? Math.floor(s.pos) + 1 : Math.ceil(s.pos) - 1
+        }
+        const k = s.dir > 0 ? s.end - 1 : s.end
+        // several queued transitions (a fast touch fling) play a bit faster
+        const rate = (Math.abs(s.target - s.pos) > 1 ? 1.6 : 1) / SEGMENT_MS[k]
+        const need = Math.abs(s.end - s.pos) / rate
+        if (dt >= need) {
+          s.pos = s.end
+          s.end = null
+          dt -= need
+        } else {
+          s.pos += s.dir * rate * dt
+          dt = 0
+        }
+      }
+      setPos(s.pos)
+      s.raf = s.end !== null || s.pos !== s.target ? requestAnimationFrame(frame) : 0
+    }
+    api.current = {
+      s,
+      target: () => s.target,
+      busy: () => s.raf !== 0,
+      go(t) {
+        if (reducedMotion()) return api.current.jump(t)
+        s.target = t
+        if (!s.raf && (s.pos !== t || s.end !== null)) {
+          s.last = performance.now()
+          s.raf = requestAnimationFrame(frame)
+        }
+      },
+      // set a state with no animation (reduced motion, or while off screen)
+      jump(t) {
+        cancelAnimationFrame(s.raf)
+        s.raf = 0
+        s.pos = s.target = t
+        s.end = null
+        setPos(t)
+      },
+    }
+  }
+  useEffect(() => {
+    const s = api.current.s
+    return () => {
+      cancelAnimationFrame(s.raf)
+      s.raf = 0
+    }
+  }, [])
+  return [pos, api.current]
+}
+
+// desktop pointers step one work per scroll gesture; touch screens and
+// reduced motion follow the scroll position instead
+const wheelStepping = () =>
+  typeof window !== 'undefined' && !reducedMotion() && !window.matchMedia('(pointer: coarse)').matches
 
 /* genie silhouette: the window necks toward top-center like the macOS
    genie warp. pinch 0 = rectangle, 1 = pinched to a spout. */
@@ -109,7 +193,6 @@ export default function ProjectsShowcase() {
   const notchRef = useRef(null)
   const holderRef = useRef(null)
   const geom = useRef({ dy: -320 })
-  const p = useScrollProgress(wrapRef)
   const [vp, setVp] = useState({ w: 1280, h: 800 })
 
   useEffect(() => {
@@ -131,79 +214,100 @@ export default function ProjectsShowcase() {
     })
   }, [])
 
-  // ── timeline ────────────────────────────────────────────────────────
-  // Scroll position only ARMS each step; once a threshold is crossed the
-  // whole effect plays out on its own clock, Apple-genie style — a small
-  // scroll fires the complete minimize, no scrubbing through it.
-  // One scroll gesture = one work. While the section is pinned, wheel
-  // gestures are captured: each one fires the next transition, which then
-  // plays to completion on its own clock — it cannot be stopped or
-  // scrubbed mid-flight. Scrolling up steps back the same way. Touch
-  // devices fall back to scroll-position thresholds.
-  const [step, setStep] = useState(0)
+  const [pos, timeline] = useTimeline()
   const [inView, setInView] = useState(false)
   const [bgOff, setBgOff] = useState(0)
-  const stepRef = useRef(0)
-  const lockRef = useRef(0)
-  const lastWheelRef = useRef(0)
 
   useEffect(() => {
     return subscribeScroll(() => {
       const el = wrapRef.current
       if (!el) return
       const r = el.getBoundingClientRect()
-      setInView(r.top < window.innerHeight * 0.6)
+      const vh = window.innerHeight
+      setInView(r.top < vh * 0.6)
       // luxury parallax: the wallpaper lags the page scroll a touch
-      setBgOff(Math.max(-30, Math.min(30, -r.top * 0.06)))
+      setBgOff(reducedMotion() ? 0 : Math.max(-30, Math.min(30, -r.top * 0.06)))
+      if (wheelStepping()) {
+        // Off screen, settle on the state a reader will meet next: the first
+        // work when coming from above, the full mockup when coming back up
+        // from below (also after keyboard or scrollbar jumps past it).
+        if (r.bottom <= 0 && timeline.target() !== LAST) timeline.jump(LAST)
+        else if (r.top >= vh && timeline.target() !== 0) timeline.jump(0)
+      } else {
+        // touch & reduced motion: the scroll position picks the state, and
+        // the timeline still plays every transition in order to reach it
+        const total = r.height - vh
+        const p = total > 0 ? clamp01(-r.top / total) : 0
+        timeline.go(p > 0.62 ? 3 : p > 0.4 ? 2 : p > 0.16 ? 1 : 0)
+      }
     })
-  }, [])
+  }, [timeline])
 
+  /* One scroll gesture = one work. While the section is pinned, wheel
+     input is captured: the first gesture fires the next transition and
+     the rest of that gesture (trackpad momentum included) is swallowed, as
+     is any gesture that starts while a transition is playing. So a
+     transition can't be skipped, doubled, interrupted or scrolled away
+     from; the next gesture moves on. At either end a fresh gesture
+     scrolls the page on as normal. */
   useEffect(() => {
-    if (reducedMotion()) return
-    if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) return
-    const MAX_STEP = 3
+    if (!wheelStepping()) return
+    const GESTURE_GAP = 200 // ms of silence that ends a wheel gesture
+    const FIRE_PX = 4 // ignore stray 1–3px dribbles
+    const g = { last: 0, acc: 0, consumed: false, landing: false }
     const onWheel = (e) => {
       const el = wrapRef.current
       if (!el) return
+      const now = performance.now()
+      const fresh = now - g.last > GESTURE_GAP
+      g.last = now
       const r = el.getBoundingClientRect()
       const vh = window.innerHeight
       const pinned = r.top <= 2 && r.bottom >= vh - 2
-      if (!pinned) return
-      const dir = e.deltaY > 0 ? 1 : -1
-      const cur = stepRef.current
-      const canStep = dir > 0 ? cur < MAX_STEP : cur > 0
-      if (!canStep) return // release native scroll past the edges
+      if (fresh) {
+        g.acc = 0
+        g.consumed = timeline.busy()
+        // a gesture that scrolled the section into place lands on it
+        // instead of also firing the first transition
+        g.landing = !pinned
+      }
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * vh : e.deltaY
+      if (!pinned || !dy) return
+      const dir = dy > 0 ? 1 : -1
+      const target = timeline.target()
+      const canStep = dir > 0 ? target < LAST : target > 0
+      if (!canStep && !g.consumed) return // at an end: scroll the page on
       e.preventDefault()
-      const now = performance.now()
-      // require a fresh gesture (gap in the wheel stream) after the lock,
-      // so trackpad inertia never double-fires
-      const freshGesture = now - lastWheelRef.current > 160
-      lastWheelRef.current = now
-      if (now < lockRef.current || !freshGesture) return
-      stepRef.current = cur + dir
-      setStep(stepRef.current)
-      lockRef.current = now + 1050
+      if (g.consumed || g.landing) return
+      if (timeline.busy()) {
+        g.consumed = true
+        return
+      }
+      if (Math.sign(g.acc) !== dir) g.acc = 0
+      g.acc += dy
+      if (Math.abs(g.acc) >= FIRE_PX) {
+        g.consumed = true
+        timeline.go(target + dir)
+      }
     }
     window.addEventListener('wheel', onWheel, { passive: false })
     return () => window.removeEventListener('wheel', onWheel)
-  }, [])
-
-  // touch fallback: derive the step from scroll progress
-  const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
-  const sIdx = coarse ? (p > 0.62 ? 3 : p > 0.4 ? 2 : p > 0.16 ? 1 : 0) : step
+  }, [timeline])
 
   const enter = useAnimatedTrigger(inView, 800, easeOut) // device rises + focuses on approach
-  const headT = enter
 
-  const g0 = useAnimatedTrigger(sIdx >= 1, 850)
-  const a1 = useAnimatedTrigger(g0 > 0.8, 550, easeOut) // next work follows the genie
-  const g1 = useAnimatedTrigger(sIdx >= 2, 850)
-  const a2 = useAnimatedTrigger(g1 > 0.8, 650, (t) => t) // StayWindow springs itself
+  // everything below is a pure function of `pos`
+  const tA = clamp01(pos) * SEGMENT_MS[0]
+  const tB = clamp01(pos - 1) * SEGMENT_MS[1]
+  const g0 = easeInOut(seg(tA, 0, GENIE_MS))
+  const a1 = easeOut(seg(tA, NEXT_AT, SEGMENT_MS[0]))
+  const g1 = easeInOut(seg(tB, 0, GENIE_MS))
+  const a2 = seg(tB, NEXT_AT, SEGMENT_MS[1]) // StayWindow springs itself
+  const reveal = easeOutBack(clamp01(pos - 2), 1.4) // crop → full mockup, spring
 
-  const revealT = useAnimatedTrigger(sIdx >= 3, 900, (t) => t)
-  const reveal = easeOutBack(revealT, 1.4) // crop → full mockup, spring
-
-  const count = (g0 >= 0.99 ? 1 : 0) + (g1 >= 0.99 ? 1 : 0) + (a2 >= 0.85 ? 1 : 0)
+  // the work on screen: it ticks over the moment a window reaches the
+  // camera and the next one starts to rise (and back, in reverse)
+  const count = 1 + (tA >= NEXT_AT ? 1 : 0) + (tB >= NEXT_AT ? 1 : 0)
 
   // The device fills the width with a 40px side margin. At that width it's
   // taller than the space under the heading, so its bottom crops past the
@@ -268,20 +372,14 @@ export default function ProjectsShowcase() {
                 <span className="size-[5px] rounded-full bg-[#16224a]" />
                 <span className="absolute right-[3px] top-[2.5px] size-[2px] rounded-full bg-[#5f83e6]" />
               </span>
-              {/* running count, pushed to the right */}
+              {/* which work is on screen, pushed to the right */}
               <span
                 key={count}
-                className={`ml-auto flex items-baseline gap-[3px] ${count > 0 ? 'island-pop' : ''}`}
-                style={{ opacity: count > 0 ? 1 : 0.3, transition: 'opacity 220ms ease' }}
+                className="island-pop ml-auto flex items-baseline gap-[3px]"
                 aria-live="polite"
                 aria-label={`${count} of ${WORKS.length} works`}
               >
-                <span
-                  className="font-satoshi text-[16px] font-bold leading-none"
-                  style={{ color: (count > 0 && WORKS[Math.min(count, WORKS.length) - 1].accent) || '#fff' }}
-                >
-                  {count}
-                </span>
+                <span className="font-satoshi text-[16px] font-bold leading-none text-white">{count}</span>
                 <span className="font-satoshi text-[11px] font-bold leading-none text-white/50">/{WORKS.length}</span>
               </span>
             </div>
