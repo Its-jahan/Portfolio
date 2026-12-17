@@ -41,7 +41,7 @@ function Bubble({ from, children }) {
       <p
         className={`max-w-[78%] rounded-t-[18px] px-3.5 py-[7px] font-chat text-[14px] leading-[19.6px] ${
           isMe
-            ? 'rounded-bl-[18px] rounded-br-[5px] bg-[linear-gradient(135deg,#7a6bff,#5b4be6)] text-white shadow-[0_6px_18px_-10px_rgba(108,92,255,0.9)]'
+            ? 'rounded-bl-[18px] rounded-br-[5px] bg-white text-black shadow-[0_6px_18px_-10px_rgba(255,255,255,0.405)]'
             : 'rounded-bl-[5px] rounded-br-[18px] bg-[#1c1c22] text-fg2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)]'
         }`}
         style={{ animation: `v-pop 480ms ${SPRING} both`, transformOrigin: isMe ? 'bottom right' : 'bottom left' }}
@@ -135,7 +135,7 @@ function ChatPanel() {
         {typing && <TypingDots />}
         {done && (
           <div className="flex justify-start" style={{ animation: `v-pop 480ms ${SPRING} both`, transformOrigin: 'bottom left' }}>
-            <div className="rounded-2xl bg-[#1c1c22] px-3.5 py-2.5 font-mono text-[13.5px] text-ink shadow-[inset_0_0_0_1px_rgba(179,170,255,0.18)]">
+            <div className="rounded-2xl bg-[#1c1c22] px-3.5 py-2.5 font-mono text-[13.5px] text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.135)]">
               {EMAIL}
             </div>
           </div>

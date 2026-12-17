@@ -115,7 +115,7 @@ export default function Bio() {
         {/* a violet floor light under the bust */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-[-6%] left-1/2 h-[46%] w-[min(560px,96%)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(108,92,255,0.32),rgba(108,92,255,0.08)_60%,transparent)] blur-[8px]"
+          className="pointer-events-none absolute bottom-[-6%] left-1/2 h-[46%] w-[min(560px,96%)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,255,255,0.144),rgba(255,255,255,0.036)_60%,transparent)] blur-[8px]"
         />
         <StatueGlitch />
       </Reveal>

@@ -16,7 +16,7 @@ function BubbleIn({ children }) {
 
 function BubbleOut({ children }) {
   return (
-    <div className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[linear-gradient(135deg,#7a6bff,#5b4be6)] px-3.5 py-2 text-[13px] leading-[18px] tracking-[-0.1px] text-white shadow-[0_8px_20px_-12px_rgba(108,92,255,0.9)]">
+    <div className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-white px-3.5 py-2 text-[13px] leading-[18px] tracking-[-0.1px] text-black shadow-[0_8px_20px_-12px_rgba(255,255,255,0.405)]">
       {children}
     </div>
   )
@@ -25,7 +25,7 @@ function BubbleOut({ children }) {
 function FileChip({ name, note }) {
   return (
     <div className="flex items-center gap-2 self-start rounded-xl bg-white/[0.04] px-3 py-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)]">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[rgba(108,92,255,0.16)] text-[13px]">📄</span>
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[rgba(255,255,255,0.072)] text-[13px]">📄</span>
       <span className="flex flex-col">
         <span className="text-[12px] font-medium leading-4 text-ink">{name}</span>
         {note && <span className="text-[11px] leading-4 text-muted">{note}</span>}
@@ -40,7 +40,7 @@ function FileRow({ name, isNew }) {
       <span className="text-[12px]">🗂</span>
       <span className="text-[12px] leading-4 text-fg2">{name}</span>
       {isNew && (
-        <span className="rounded bg-[rgba(108,92,255,0.16)] px-1 text-[9px] font-bold uppercase leading-[14px] tracking-wide text-vio-l">
+        <span className="rounded bg-[rgba(255,255,255,0.072)] px-1 text-[9px] font-bold uppercase leading-[14px] tracking-wide text-vio-l">
           new
         </span>
       )}

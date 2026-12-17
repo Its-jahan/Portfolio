@@ -31,13 +31,13 @@ const services = [
 
 function AiTile() {
   return (
-    <div className="relative flex size-full items-center justify-center bg-[radial-gradient(80%_70%_at_50%_30%,rgba(108,92,255,0.22),transparent_70%),#0f0f14]">
+    <div className="relative flex size-full items-center justify-center bg-[radial-gradient(80%_70%_at_50%_30%,rgba(255,255,255,0.099),transparent_70%),#0f0f14]">
       {/* back tile: graphite, ChatGPT knot */}
       <div className="absolute left-[calc(50%-74px)] top-[calc(50%-14px)] flex size-[68px] -rotate-[10deg] items-center justify-center rounded-[18px] bg-gradient-to-br from-[#34343d] to-[#18181e] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.06),0_14px_26px_-10px_rgba(0,0,0,0.9)]">
         <img src={chatgptLogo} alt="" className="size-9 opacity-90" />
       </div>
       {/* front tile: violet, burst */}
-      <div className="absolute left-[calc(50%-14px)] top-[calc(50%-46px)] flex size-[68px] rotate-[9deg] items-center justify-center rounded-[18px] bg-gradient-to-br from-[#8a7dff] to-[#5442e0] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_0_0_1px_rgba(179,170,255,0.3),0_16px_34px_-10px_rgba(108,92,255,0.8)]">
+      <div className="absolute left-[calc(50%-14px)] top-[calc(50%-46px)] flex size-[68px] rotate-[9deg] items-center justify-center rounded-[18px] bg-gradient-to-br from-[#55555f] to-[#2a2a31] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_0_0_1px_rgba(255,255,255,0.225),0_16px_34px_-10px_rgba(255,255,255,0.36)]">
         <img src={aiIcon} alt="" className="size-9" />
       </div>
     </div>

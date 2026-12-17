@@ -29,7 +29,7 @@ function Badge({ on }) {
   return (
     <span
       className={`grid size-[18px] shrink-0 place-items-center rounded-full ${
-        on ? 'bg-vio text-white shadow-[0_0_12px_-2px_rgba(108,92,255,0.9)]' : 'bg-white/15 text-white/80'
+        on ? 'bg-white text-black shadow-[0_0_12px_-2px_rgba(255,255,255,0.5)]' : 'bg-white/15 text-white/80'
       }`}
     >
       {on ? <CheckMark className="size-2.5" /> : <XMark className="size-2.5" />}
@@ -68,7 +68,7 @@ function Checkbox({ label, checked, onChange }) {
     <button type="button" onClick={() => onChange(!checked)} className="flex items-center gap-2.5">
       <span
         className={`grid size-[22px] place-items-center rounded-[6px] border transition ${
-          checked ? 'border-vio bg-vio text-white' : 'border-white/25 bg-transparent'
+          checked ? 'border-white bg-white text-black' : 'border-white/25 bg-transparent'
         }`}
       >
         {checked && <CheckMark className="size-3" />}
@@ -128,7 +128,7 @@ function DetailsSlide() {
             <XMark className="size-3" />
           </span>
         </div>
-        <div className="rounded-[10px] border border-vio/40 bg-[rgba(108,92,255,0.12)] p-2.5">
+        <div className="rounded-[10px] border border-vio/40 bg-[rgba(255,255,255,0.054)] p-2.5">
           <span
             className="block h-2.5 rounded-full bg-vio2 transition-all duration-[600ms]"
             style={{ width: on ? '46%' : '30%', transitionTimingFunction: EASE }}
@@ -202,7 +202,7 @@ function RotateSlide() {
           <MonoChip>CSS keyframe</MonoChip>
           <span
             key={spin}
-            className="relative block size-[92px] rounded-[18px] bg-[linear-gradient(135deg,#8578ff,#5b4be6)]"
+            className="relative block size-[92px] rounded-[18px] bg-[linear-gradient(135deg,#f4f4f5,#9a9aa3)]"
             style={{ animation: spin ? 'card-spin-linear 900ms linear' : undefined }}
           >
             <span className="absolute right-2 top-2 size-3 rounded-full bg-white" />
@@ -211,7 +211,7 @@ function RotateSlide() {
         <div className="flex flex-col items-center gap-4">
           <MonoChip>CSS transition</MonoChip>
           <span
-            className="relative block size-[92px] rounded-[18px] bg-[linear-gradient(135deg,#8578ff,#5b4be6)]"
+            className="relative block size-[92px] rounded-[18px] bg-[linear-gradient(135deg,#f4f4f5,#9a9aa3)]"
             style={{
               transform: `rotate(${spin * 360}deg)`,
               transition: 'transform 900ms cubic-bezier(0.34,1.56,0.64,1)',
@@ -307,7 +307,7 @@ function ElevationSlide() {
           <span
             className="size-24 rounded-[22px] bg-[#1e1e25] transition-all duration-300"
             style={{
-              boxShadow: shadow ? '0 22px 44px -12px rgba(0,0,0,0.95), 0 0 30px -8px rgba(108,92,255,0.45), inset 0 1px 0 rgba(255,255,255,0.08)' : 'none',
+              boxShadow: shadow ? '0 22px 44px -12px rgba(0,0,0,0.95), 0 0 30px -8px rgba(255,255,255,0.203), inset 0 1px 0 rgba(255,255,255,0.08)' : 'none',
               border: shadow ? '1px solid transparent' : '1.5px solid rgba(255,255,255,0.22)',
             }}
           />
@@ -333,7 +333,7 @@ function BlendSlide() {
       <div className="flex flex-col items-center gap-7">
         <div key={play} className="relative size-[92px]" style={{ filter: css }}>
           <span
-            className="absolute left-0 top-0 size-[62px] rounded-[16px] bg-vio"
+            className="absolute left-0 top-0 size-[62px] rounded-[16px] bg-white"
             style={{ animation: play ? 'card-blend-a 900ms cubic-bezier(0.34,1.56,0.64,1)' : undefined }}
           />
           <span
@@ -348,7 +348,7 @@ function BlendSlide() {
               type="button"
               onClick={() => setFilter(f.key)}
               className={`grid size-9 place-items-center rounded-full transition ${
-                filter === f.key ? 'bg-[rgba(108,92,255,0.18)] text-vio-l' : 'bg-white/[0.06] text-muted'
+                filter === f.key ? 'bg-[rgba(255,255,255,0.081)] text-vio-l' : 'bg-white/[0.06] text-muted'
               }`}
               title={f.key}
             >
@@ -439,7 +439,7 @@ function BorderSlide() {
     <Frame footer={<Checkbox label="Show Border" checked={border} onChange={setBorder} />}>
       <div
         className="size-40 overflow-hidden rounded-[28px] transition-all duration-300"
-        style={{ boxShadow: border ? '0 0 0 4px #8578ff, 0 0 0 8px rgba(133,120,255,0.22)' : '0 0 0 0 transparent' }}
+        style={{ boxShadow: border ? '0 0 0 4px #ffffff, 0 0 0 8px rgba(255,255,255,0.18)' : '0 0 0 0 transparent' }}
       >
         <img src={ocean} alt="" className="size-full object-cover" />
       </div>

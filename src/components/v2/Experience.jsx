@@ -81,7 +81,7 @@ export default function Experience() {
                     <span
                       className={`inline-flex h-6 items-center rounded-full px-2.5 text-[11.5px] font-medium ${
                         r.type === 'Founder'
-                          ? 'bg-vio/20 text-vio-l shadow-[inset_0_0_0_1px_rgba(133,120,255,0.3)]'
+                          ? 'bg-vio/20 text-vio-l shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)]'
                           : 'bg-white/[0.06] text-fg2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]'
                       }`}
                     >

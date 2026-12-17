@@ -259,8 +259,8 @@ export default function Hero() {
             {[
               ['#000000', 'Page'],
               ['#0C0C10', 'Panel'],
-              ['#6C5CFF', 'Violet'],
-              ['#B3AAFF', 'Lilac'],
+              ['#FFFFFF', 'White'],
+              ['#A1A1AA', 'Silver'],
             ].map(([hex, name]) => (
               <div key={hex} className="text-left">
                 <span

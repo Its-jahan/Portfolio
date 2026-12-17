@@ -84,11 +84,11 @@ export default function Process() {
                   style={{
                     color: 'transparent',
                     backgroundImage: lit
-                      ? 'linear-gradient(180deg,#fff 10%,rgba(179,170,255,0.55) 55%,transparent 92%)'
+                      ? 'linear-gradient(180deg,#fff 10%,rgba(255,255,255,0.413) 55%,transparent 92%)'
                       : 'linear-gradient(180deg,rgba(255,255,255,0.09) 10%,transparent 85%)',
                     WebkitBackgroundClip: 'text',
                     backgroundClip: 'text',
-                    filter: lit ? 'drop-shadow(0 0 24px rgba(133,120,255,0.45))' : 'none',
+                    filter: lit ? 'drop-shadow(0 0 24px rgba(255,255,255,0.225))' : 'none',
                     transition: `filter 700ms ${EASE}`,
                   }}
                 >
@@ -96,13 +96,13 @@ export default function Process() {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_80%_0%,rgba(108,92,255,0.22),transparent_70%)]"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_80%_0%,rgba(255,255,255,0.099),transparent_70%)]"
                   style={{ opacity: lit ? 1 : 0, transition: `opacity 700ms ${EASE}` }}
                 />
 
                 <span
                   className={`relative flex size-10 items-center justify-center rounded-[12px] transition-colors duration-500 ${
-                    lit ? 'bg-vio text-white shadow-[0_8px_22px_-8px_rgba(108,92,255,0.9)]' : 'bg-white/[0.06] text-fg2'
+                    lit ? 'bg-white text-black shadow-[0_8px_22px_-8px_rgba(255,255,255,0.45)]' : 'bg-white/[0.06] text-fg2'
                   }`}
                 >
                   <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
@@ -123,7 +123,7 @@ export default function Process() {
                 {/* a hairline that fills while it is this step's turn */}
                 <span className="absolute inset-x-0 bottom-0 h-px bg-white/[0.04]">
                   <span
-                    className="block h-px bg-[linear-gradient(90deg,#8578ff,#b3aaff)]"
+                    className="block h-px bg-[linear-gradient(90deg,#71717a,#ffffff)]"
                     style={{
                       width: lit ? '100%' : '0%',
                       transition: lit && !hover ? 'width 2600ms linear' : `width 400ms ${EASE}`,

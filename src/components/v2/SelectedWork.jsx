@@ -24,12 +24,12 @@ function Card({ p, i, anim }) {
   return (
     <a
       href={`/works/${p.slug}`}
-      className="group v-panel v-light flex h-full flex-col !rounded-[22px] p-2 transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_0_0_1px_rgba(179,170,255,0.22),0_30px_60px_-30px_rgba(108,92,255,0.55)]"
+      className="group v-panel v-light flex h-full flex-col !rounded-[22px] p-2 transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.165),0_30px_60px_-30px_rgba(255,255,255,0.248)]"
       style={anim ? { animation: `v-card-in 900ms ${EASE} ${i * 70}ms both` } : undefined}
     >
       <div className="flex items-center justify-between px-2.5 pb-2.5 pt-1.5">
         <span className="inline-flex items-center gap-2 text-[12px] font-medium text-fg2">
-          <span className="size-1.5 rounded-full bg-vio2 shadow-[0_0_8px_1px_rgba(133,120,255,0.6)]" />
+          <span className="size-1.5 rounded-full bg-vio2 shadow-[0_0_8px_1px_rgba(255,255,255,0.3)]" />
           {KIND[p.type]}
         </span>
         <span className="font-mono text-[11px] text-subtle">{p.id}</span>
@@ -38,7 +38,7 @@ function Card({ p, i, anim }) {
       <div className="relative aspect-[16/10] overflow-hidden rounded-[15px] bg-[#0f0f14] ring-1 ring-white/[0.06]">
         {portrait ? (
           <>
-            <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_100%,rgba(108,92,255,0.35),transparent_70%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_100%,rgba(255,255,255,0.158),transparent_70%)]" />
             <img
               src={src}
               alt=""
@@ -73,7 +73,7 @@ function Card({ p, i, anim }) {
           <h3 className="mt-1 text-[19px] font-medium tracking-[-0.02em] text-white">{p.title}</h3>
           <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-[1.5] text-muted">{p.desc}</p>
         </div>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-black shadow-[0_8px_20px_-10px_rgba(178,140,255,0.9)] transition-transform duration-500 group-hover:-rotate-45">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-black shadow-[0_8px_20px_-10px_rgba(255,255,255,0.45)] transition-transform duration-500 group-hover:-rotate-45">
           <Arrow />
         </span>
       </div>

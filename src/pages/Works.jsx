@@ -367,7 +367,7 @@ function ProjectRow({ project, index }) {
           {/* media frame */}
           <div
             ref={frameRef}
-            className="relative h-[52vh] overflow-hidden rounded-[20px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_30px_80px_-30px_rgba(108,92,255,0.35)] md:h-[74vh]"
+            className="relative h-[52vh] overflow-hidden rounded-[20px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_30px_80px_-30px_rgba(255,255,255,0.158)] md:h-[74vh]"
             style={{
               display: 'flex',
               alignItems: isScrollable ? 'flex-start' : 'center',

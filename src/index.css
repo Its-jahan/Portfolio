@@ -26,9 +26,10 @@
   --color-muted: #8b8b95;
   --color-subtle: #5c5c66;
   --color-ghost: #303037;
-  --color-vio: #6c5cff;
-  --color-vio2: #8578ff;
-  --color-vio-l: #b3aaff;
+  /* the accent is white now; the names stay so components keep working */
+  --color-vio: #ffffff;
+  --color-vio2: #d4d4d8;
+  --color-vio-l: #ffffff;
   --color-live: #3ddc84;
 }
 
@@ -37,7 +38,7 @@
   --tint2: rgba(255, 255, 255, 0.06);
   --ring: rgba(255, 255, 255, 0.075);
   --ring2: rgba(255, 255, 255, 0.13);
-  --vio-t: rgba(108, 92, 255, 0.14);
+  --vio-t: rgba(255, 255, 255, 0.063);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --hie: cubic-bezier(0.16, 1, 0.3, 1);
@@ -53,10 +54,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body {
-  background: radial-gradient(120% 60% at 50% -10%, #241843 0%, #120c22 35%, #000 70%) no-repeat, #000;
+  background: radial-gradient(120% 60% at 50% -10%, #1d1d22 0%, #0c0c0f 35%, #000 70%) no-repeat, #000;
 }
 ::selection {
-  background: rgba(133, 120, 255, 0.45);
+  background: rgba(255, 255, 255, 0.225);
   color: #fff;
 }
 
@@ -87,7 +88,7 @@ body {
 }
 /* the hero's accent line: white into lavender into violet */
 .v-grad {
-  background: linear-gradient(90deg, #c9c3ff, #8578ff 70%);
+  background: linear-gradient(90deg, #ffffff 30%, #a1a1aa 95%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -110,15 +111,13 @@ body {
   font: 500 14.5px/1 var(--font-sans);
   white-space: nowrap;
   color: #000;
-  background:
-    radial-gradient(130% 190% at 100% 120%, #b28cff 0%, rgba(178, 140, 255, 0.78) 26%, rgba(140, 112, 255, 0.38) 50%, rgba(140, 112, 255, 0.1) 72%, rgba(140, 112, 255, 0) 90%),
-    #fff;
-  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(178, 140, 255, 0.3), 0 8px 22px -10px rgba(178, 140, 255, 0.75);
+  background: linear-gradient(180deg, #ffffff, #e7e7ec);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 8px 24px -12px rgba(255, 255, 255, 0.45);
   transition: transform 0.35s var(--spring), box-shadow 0.35s var(--ease);
 }
 .v-btn:hover {
   transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(178, 140, 255, 0.4), 0 12px 30px -10px rgba(178, 140, 255, 0.95);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 12px 30px -12px rgba(255, 255, 255, 0.6);
 }
 .v-btn:active {
   transform: translateY(0) scale(0.98);
@@ -174,7 +173,7 @@ body {
   pointer-events: none;
   background:
     radial-gradient(60% 40% at 0% 0%, rgba(255, 255, 255, 0.06), transparent 70%),
-    radial-gradient(60% 40% at 100% 0%, rgba(133, 120, 255, 0.1), transparent 70%);
+    radial-gradient(60% 40% at 100% 0%, rgba(255, 255, 255, 0.05), transparent 70%);
 }
 
 /* a light that travels round a highlighted border */
@@ -193,7 +192,7 @@ body {
   border-radius: inherit;
   padding: 1px;
   pointer-events: none;
-  background: conic-gradient(from var(--beam-a), transparent 0deg, transparent 290deg, rgba(179, 170, 255, 0.9) 330deg, #fff 345deg, transparent 360deg);
+  background: conic-gradient(from var(--beam-a), transparent 0deg, transparent 290deg, rgba(255, 255, 255, 0.675) 330deg, #fff 345deg, transparent 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -826,7 +825,7 @@ body {
   color: #fff;
   white-space: nowrap;
   padding: 0.2em 0.3em;
-  text-shadow: 0 0 42px rgba(133, 120, 255, 0.28);
+  text-shadow: 0 0 42px rgba(255, 255, 255, 0.14);
   -webkit-mask-image: linear-gradient(#000 0.84em, rgba(0, 0, 0, 0.72) 0.93em, rgba(0, 0, 0, 0.45) 1em, transparent 1.25em);
   mask-image: linear-gradient(#000 0.84em, rgba(0, 0, 0, 0.72) 0.93em, rgba(0, 0, 0, 0.45) 1em, transparent 1.25em);
 }
@@ -840,9 +839,9 @@ body {
 }
 .ig-text--glow {
   text-shadow:
-    0 0 18px rgba(179, 170, 255, 0.95),
-    0 0 46px rgba(133, 120, 255, 0.75),
-    0 0 110px rgba(108, 92, 255, 0.55);
+    0 0 18px rgba(255, 255, 255, 0.712),
+    0 0 46px rgba(255, 255, 255, 0.375),
+    0 0 110px rgba(255, 255, 255, 0.248);
 }
 .ig-art > .ig-l,
 .ig-art > .ig-r {
@@ -890,13 +889,13 @@ body {
   width: 320px;
   height: 320px;
   margin: -160px 0 0 -160px;
-  background: radial-gradient(closest-side, rgba(206, 198, 255, 0.6), rgba(150, 138, 255, 0.26) 34%, rgba(133, 120, 255, 0.08) 66%, transparent);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.51), rgba(255, 255, 255, 0.156) 34%, rgba(255, 255, 255, 0.04) 66%, transparent);
 }
 .ig-core {
   width: 44px;
   height: 44px;
   margin: -22px 0 0 -22px;
-  background: radial-gradient(closest-side, #fff 0 18%, rgba(230, 225, 255, 0.85) 30%, rgba(165, 154, 255, 0.3) 58%, transparent);
+  background: radial-gradient(closest-side, #fff 0 18%, rgba(255, 255, 255, 0.85) 30%, rgba(255, 255, 255, 0.21) 58%, transparent);
 }
 .ig-s > .ig-tail {
   width: 130px;
@@ -904,32 +903,32 @@ body {
   margin: -1.5px 0 0 -130px;
   transform-origin: 100% 50%;
   border-radius: 3px;
-  background: linear-gradient(90deg, transparent, rgba(206, 198, 255, 0.75));
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.637));
 }
 .ig-flash {
   width: 760px;
   height: 760px;
   margin: -380px 0 0 -380px;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.62), rgba(206, 198, 255, 0.3) 16%, rgba(133, 120, 255, 0.12) 48%, transparent);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.255) 16%, rgba(255, 255, 255, 0.06) 48%, transparent);
 }
 .ig-pop {
   width: 130px;
   height: 130px;
   margin: -65px 0 0 -65px;
-  background: radial-gradient(closest-side, #fff 0 12%, rgba(230, 225, 255, 0.7) 30%, transparent);
+  background: radial-gradient(closest-side, #fff 0 12%, rgba(255, 255, 255, 0.7) 30%, transparent);
 }
 .ig-s > .ig-line {
   width: 900px;
   height: 2px;
   margin: -1px 0 0 -450px;
   border-radius: 2px;
-  background: linear-gradient(90deg, transparent, rgba(206, 198, 255, 0.5) 30%, #fff 50%, rgba(206, 198, 255, 0.5) 70%, transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.425) 30%, #fff 50%, rgba(255, 255, 255, 0.425) 70%, transparent);
 }
 .ig-em {
   width: 10px;
   height: 10px;
   margin: -5px 0 0 -5px;
-  background: radial-gradient(closest-side, #fff 0 22%, rgba(206, 198, 255, 0.5) 40%, transparent);
+  background: radial-gradient(closest-side, #fff 0 22%, rgba(255, 255, 255, 0.425) 40%, transparent);
 }
 
 /* ── v2 layout shell ───────────────────────────────────────────── */
@@ -1058,7 +1057,7 @@ html {
   height: 760px;
   transform: translateX(-50%);
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(108, 92, 255, 0.26), rgba(108, 92, 255, 0.07) 55%, transparent);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.117), rgba(255, 255, 255, 0.032) 55%, transparent);
 }
 /* a spotlight cone from the top centre, switched on when the light lands */
 .v-hero__beam {
@@ -1072,9 +1071,9 @@ html {
   background: conic-gradient(
     from 0deg at 50% -6%,
     transparent 161deg,
-    rgba(179, 170, 255, 0.06) 170deg,
-    rgba(228, 224, 255, 0.15) 180deg,
-    rgba(179, 170, 255, 0.06) 190deg,
+    rgba(255, 255, 255, 0.045) 170deg,
+    rgba(255, 255, 255, 0.15) 180deg,
+    rgba(255, 255, 255, 0.045) 190deg,
     transparent 199deg
   );
   filter: blur(16px);
@@ -1108,8 +1107,8 @@ html {
   transform-origin: 50% 100%;
   transform: rotateX(78deg);
   background-image:
-    linear-gradient(rgba(179, 170, 255, 0.24) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(179, 170, 255, 0.24) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
   background-size: 64px 64px;
   background-position: 50% 0;
   animation: v-floor 4s linear infinite;
@@ -1129,7 +1128,7 @@ html {
   transform: translateX(-50%);
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(133, 120, 255, 0.55), rgba(108, 92, 255, 0.16) 52%, transparent);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.275), rgba(255, 255, 255, 0.072) 52%, transparent);
   filter: blur(10px);
   opacity: 0.2;
   transition: opacity 1600ms var(--hie);

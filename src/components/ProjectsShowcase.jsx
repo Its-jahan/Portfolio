@@ -547,7 +547,7 @@ export default function ProjectsShowcase() {
         </div>
 
         <div className="absolute left-1/2" style={{ top: `${DEVICE_TOP}px`, ...deviceStyle }}>
-          <div ref={screenRef} className="relative overflow-hidden rounded-[24px] border-[5px] border-[#141418] shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_50px_140px_-50px_rgba(108,92,255,0.55)]" style={{ height: naturalH }}>
+          <div ref={screenRef} className="relative overflow-hidden rounded-[24px] border-[5px] border-[#141418] shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_50px_140px_-50px_rgba(255,255,255,0.248)]" style={{ height: naturalH }}>
             <img
               src={mockupScreen}
               alt=""

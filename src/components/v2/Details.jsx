@@ -157,7 +157,7 @@ export default function Details() {
       {/* progress line */}
       <div className="mx-[clamp(20px,4vw,48px)] mt-6 h-px bg-white/[0.08]">
         <div
-          className="h-px bg-[linear-gradient(90deg,#8578ff,#b3aaff)] shadow-[0_0_10px_rgba(133,120,255,0.8)]"
+          className="h-px bg-[linear-gradient(90deg,#71717a,#ffffff)] shadow-[0_0_10px_rgba(255,255,255,0.4)]"
           style={{ width: `${((idx + 1) / SLIDES.length) * 100}%`, transition: `width 600ms ${EASE}` }}
         />
       </div>
