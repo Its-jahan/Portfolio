@@ -110,43 +110,55 @@ function StatueGlitch() {
 export default function Bio() {
   return (
     <section id="bio" className="flex w-full flex-col items-center">
-      <Reveal blur={14} y={34} className="w-full flex justify-center">
+      <span className="v-eyebrow mb-8">About</span>
+      <Reveal blur={14} y={34} className="relative flex w-full justify-center">
+        {/* a violet floor light under the bust */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[-6%] left-1/2 h-[46%] w-[min(560px,96%)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(108,92,255,0.32),rgba(108,92,255,0.08)_60%,transparent)] blur-[8px]"
+        />
         <StatueGlitch />
       </Reveal>
 
       <div className="mt-[28px] flex flex-col items-center">
         <Reveal delay={100}><div className="flex items-center gap-3">
           <img src={waxSealBadge} alt="" className="w-[60px] shrink-0" />
-          <div className="text-center leading-6">
-            <p className="font-satoshi text-xs font-medium text-black opacity-40">Figma Expert</p>
-            <p className="font-serif text-base italic text-neutral-800">Amirhossein Jahangir</p>
+          <div className="text-left leading-6">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Figma Expert</p>
+            <p className="font-serif text-[19px] italic text-ink">Amirhossein Jahangir</p>
           </div>
         </div></Reveal>
 
-        <p className="mt-[39px] max-w-[470px] text-center text-[20px] leading-[30px] tracking-[-0.4px] text-black">
-          Product designer working across UI/UX and design systems with an AI-first workflow. Designing since
-          2020 — always on a mission to make complex systems feel quietly intelligent.
+        <p className="mt-[36px] max-w-[500px] text-center text-[clamp(18px,2.2vw,21px)] leading-[1.5] tracking-[-0.02em] text-fg2">
+          Product designer working across UI/UX and design systems with an{' '}
+          <span className="text-white">AI-first workflow</span>. Designing since 2020 — always on a mission to make
+          complex systems feel <span className="font-serif text-[1.08em] italic text-white">quietly intelligent.</span>
         </p>
-        <p className="mt-3 text-center text-[13px] leading-[18px] tracking-[-0.1px] text-black/45">
+        <p className="mt-4 inline-flex items-center gap-2 text-center text-[13px] leading-[18px] text-muted">
+          <span className="size-1.5 rounded-full bg-live shadow-[0_0_8px_1px_rgba(61,220,132,0.6)]" />
           Based in Yerevan, Armenia · Working remotely
         </p>
       </div>
 
-      <Reveal className="flex w-full justify-center"><ul className="mt-[37px] flex w-full max-w-[537px] flex-col">
-        {timeline.map((row) => (
-          <li
-            key={`${row.company}-${row.dates}`}
-            className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_104px] items-center gap-x-4 gap-y-1 border-b border-black/10 py-3 text-xs leading-[18px] sm:gap-x-8"
-          >
-            <span className="text-left text-black">{row.role}</span>
-            <span className="text-left text-black/50">{row.company}</span>
-            <span className="whitespace-nowrap text-right text-black">{row.dates}</span>
-            {row.note && (
-              <span className="col-span-3 text-left text-[11px] leading-[16px] text-black/45">{row.note}</span>
-            )}
-          </li>
-        ))}
-      </ul></Reveal>
+      <Reveal className="flex w-full justify-center">
+        <ul className="v-panel mt-[40px] flex w-full max-w-[560px] flex-col !rounded-[22px] px-5 py-2 sm:px-6">
+          {timeline.map((row, i) => (
+            <li
+              key={`${row.company}-${row.dates}`}
+              className={`grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3.5 text-[13px] leading-[18px] sm:gap-x-8 ${
+                i < timeline.length - 1 ? 'shadow-[inset_0_-1px_0_rgba(255,255,255,0.075)]' : ''
+              }`}
+            >
+              <span className="text-left font-medium text-ink">{row.role}</span>
+              <span className="text-left text-muted">{row.company}</span>
+              <span className="whitespace-nowrap text-right font-mono text-[11.5px] text-fg2">{row.dates}</span>
+              {row.note && (
+                <span className="col-span-3 text-left text-[12px] leading-[17px] text-subtle">{row.note}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Reveal>
     </section>
   )
 }

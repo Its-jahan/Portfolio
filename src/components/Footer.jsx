@@ -3,413 +3,299 @@ import signature from '../assets/signature.svg'
 import { Reveal } from './motion'
 
 const WORD = 'JAHAN'
-const FONT = (w) => `900 ${w}px -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif`
-const TAU = Math.PI * 2
-const IDLE_ALPHAS = [0.1, 0.2, 0.4]
-const RADIUS_SCALE = 1 / 3
-const BLUE = [81, 166, 245]
-const INK = [10, 10, 10]
-const FADE_MS = 4400
+const FALL = 820 // the ball of light falling onto the word
+const OPEN = 640 // the light spreading from the middle to both ends
+const EMBERS = 10
 
-function useDotCanvas(holderRef, canvasRef) {
+/* Ignite: when the wordmark comes into view, a ball of light drops onto it,
+   flashes, and the light runs out from the middle to both ends. Transform and
+   opacity only, through the Web Animations API, so nothing runs per frame. */
+function useIgnite(footerRef, wordRef, artRef, skyRef) {
   useEffect(() => {
-    const holder = holderRef.current
-    const canvas = canvasRef.current
-    if (!holder || !canvas) return
+    const ft = footerRef.current
+    const word = wordRef.current
+    const art = artRef.current
+    const sky = skyRef.current
+    if (!ft || !word || !art || !sky) return
 
-    const ctx = canvas.getContext('2d')
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let anims = []
+    let state = 'idle'
+    let timer = 0
 
-    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
-    const hash2 = (x, y, s = 0) => {
-      const r = 43758.5453123 * Math.sin(127.1 * x + 311.7 * y + 74.7 * s)
-      return r - Math.floor(r)
+    const dark = () => {
+      clearTimeout(timer)
+      anims.forEach((a) => a.cancel())
+      anims = []
+      state = 'idle'
+      art.classList.remove('run', 'lit')
+      sky.classList.remove('run')
     }
-    const cellHash = (x, y) => {
-      const cx = Math.round(x / 4)
-      const cy = Math.round(y / 4)
-      const a = 19341.731 * Math.sin(71.31 * cx + 29.17 * cy)
-      const b = 41758.129 * Math.sin(17.73 * cx - 83.91 * cy + 2.4)
-      return (a - Math.floor(a)) * 0.68 + (b - Math.floor(b)) * 0.32
+    const done = () => {
+      state = 'lit'
+      art.classList.add('lit')
+      art.classList.remove('run')
+      sky.classList.remove('run')
+      anims.forEach((a) => a.cancel())
+      anims = []
     }
-
-    let DPR = 1
-    let W = 0
-    let H = 0
-    let N = 0
-    let dx, dy, blueKind, noiseT, thresh, fadeK, bandOff, dither, close_, active, sinceT
-    let wordMidY = 0
-    let wordH = 1
-    let roamCv = null
-    let roamCtx = null
-    let roamW = 0
-    let roamH = 0
-
-    const snap = (v) => Math.round(v * DPR) / DPR
-
-    function rebuild() {
-      const rect = holder.getBoundingClientRect()
-      W = rect.width
-      H = rect.height
-      DPR = Math.min(2, window.devicePixelRatio || 1)
-      canvas.width = Math.ceil(W * DPR)
-      canvas.height = Math.ceil(H * DPR)
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
-      ctx.imageSmoothingEnabled = false
-
-      roamW = Math.max(1, Math.ceil(W / 5))
-      roamH = Math.max(1, Math.ceil(H / 5))
-      roamCv = document.createElement('canvas')
-      roamCv.width = roamW
-      roamCv.height = roamH
-      roamCtx = roamCv.getContext('2d', { willReadFrequently: true })
-      roamCtx.imageSmoothingEnabled = false
-
-      const off = document.createElement('canvas')
-      off.width = Math.max(1, Math.floor(W))
-      off.height = Math.max(1, Math.floor(H))
-      const oc = off.getContext('2d', { willReadFrequently: true })
-
-      let size = 100
-      oc.font = FONT(size)
-      size = (size * W) / oc.measureText(WORD).width
-      oc.font = FONT(size)
-      size = (size * W) / oc.measureText(WORD).width
-      oc.font = FONT(size)
-      const m = oc.measureText(WORD)
-      const capH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
-      if (capH > H) {
-        size *= H / capH
-        oc.font = FONT(size)
-      }
-      const m2 = oc.measureText(WORD)
-      const asc = m2.actualBoundingBoxAscent
-      const desc = m2.actualBoundingBoxDescent
-      const baseY = (H + asc - desc) / 2
-      oc.fillStyle = '#000'
-      oc.textAlign = 'center'
-      oc.fillText(WORD, W / 2, baseY)
-
-      const top = clamp(baseY - asc, 0, H)
-      const bot = clamp(baseY + desc, 0, H)
-      wordMidY = (top + bot) / 2
-      wordH = bot - top
-
-      const img = oc.getImageData(0, 0, off.width, off.height).data
-      const cols = Math.ceil(W / 4)
-      const rows = Math.ceil(H / 4)
-      const ax = [], ay = [], ab = [], at = [], ath = [], af = [], abo = [], adi = []
-
-      for (let gy = 0; gy < rows; gy++) {
-        for (let gx = 0; gx < cols; gx++) {
-          const x = Math.floor(4 * gx + 2)
-          const y = Math.floor(4 * gy + 2)
-          if (x >= off.width || y >= off.height) continue
-          if ((img[(y * off.width + x) * 4 + 3] ?? 0) / 255 <= 0.5) continue
-
-          ax.push(x)
-          ay.push(y)
-          const u = x / Math.max(1, off.width)
-          const v = y / Math.max(1, off.height)
-          const t = clamp(
-            0.5 +
-              0.22 * Math.sin((4.2 * u + 2.7 * v) * TAU + 0.9) +
-              0.18 * Math.sin((-5.4 * u + 6.3 * v) * TAU + 2.4) +
-              0.16 * Math.cos((8.8 * u - 5.1 * v) * TAU + 1.7) +
-              0.11 * Math.sin((13 * u + 11.5 * v) * TAU + 4.6) +
-              (hash2(x, y, 9) - 0.5) * 0.28 +
-              (hash2(x, y, 19) - 0.5) * 0.14,
-            0,
-            1,
-          )
-          at.push(t)
-          ab.push(t > 0.56 ? 1 : 0)
-          ath.push(cellHash(x, y))
-          af.push(
-            0.78 +
-              0.54 *
-                clamp(
-                  0.5 + 0.32 * Math.sin(0.011 * x + 0.006 * y) + 0.18 * Math.sin(0.027 * x - 0.019 * y + 1.7),
-                  0,
-                  1,
-                ),
-          )
-          abo.push(
-            (() => {
-              const n = 43758.5453 * Math.sin(91.73 * Math.round(x / 4) + 37.19 * Math.round(y / 4))
-              return (n - Math.floor(n) - 0.5) * 0.22
-            })(),
-          )
-          adi.push(cellHash(x + 17, y - 29))
-        }
-      }
-
-      N = ax.length
-      dx = new Float32Array(ax)
-      dy = new Float32Array(ay)
-      blueKind = new Uint8Array(ab)
-      noiseT = new Float32Array(at)
-      thresh = new Float32Array(ath)
-      fadeK = new Float32Array(af)
-      bandOff = new Float32Array(abo)
-      dither = new Float32Array(adi)
-      close_ = new Float32Array(N)
-      close_.fill(1)
-      active = new Uint8Array(N)
-      sinceT = new Float64Array(N)
+    const an = (el, frames, opts) => {
+      const a = el.animate(frames, { fill: 'both', ...opts })
+      anims.push(a)
+      return a
     }
-
-    function idleBand(x, y, t, off) {
-      const u = x / Math.max(W, 1)
-      const v = y / Math.max(H, 1)
-      const warp =
-        0.085 * Math.sin(u * TAU * 1.15 + 15e-5 * t) +
-        0.0408 * Math.sin(u * TAU * 2.8 - 15e-5 * t * 1.35) +
-        0.0136 * Math.sin(u * TAU * 6.4 + 15e-5 * t * 0.62)
-      const grain = 0.035 * Math.sin(0.41 * Math.round(x / 4) + 0.27 * Math.round(y / 4) + 22e-5 * t)
-      const wave = Math.sin(((v + warp) * 1.15 - 9e-5 * t) * TAU) + off + grain
-      return wave > 0.76 ? 2 : wave > -0.76 ? 1 : 0
-    }
-
-    function drawRoam(now) {
-      if (!roamCtx) return null
-      const t = now * 0.001
-      const drift = {
-        x: 0.5 * W + Math.sin(0.17 * t) * W * 0.3 + Math.sin(0.083 * t + 1.3) * W * 0.1,
-        y: wordMidY + Math.sin(0.13 * t + 0.5) * wordH * 0.42 + Math.cos(0.06 * t) * wordH * 0.16,
-        rot: 0.09 * t + 0.5 * Math.sin(0.05 * t),
-        scl: (wordH / 336) * 1.45 * (1 + 0.45 * Math.sin(0.07 * t + 0.7)),
-      }
-      const q = roamCtx
-      q.setTransform(1, 0, 0, 1, 0, 0)
-      q.clearRect(0, 0, roamW, roamH)
-      q.save()
-      q.scale(0.2, 0.2)
-      q.translate(drift.x, drift.y)
-      q.rotate(drift.rot)
-      q.scale(drift.scl, drift.scl)
-      q.font = FONT(336)
-      q.textAlign = 'center'
-      q.textBaseline = 'middle'
-      q.lineJoin = 'round'
-      q.lineCap = 'round'
-      q.strokeStyle = 'rgba(0,0,0,.34)'
-      q.lineWidth = 10 / Math.max(drift.scl, 1e-4)
-      q.strokeText('J', 0, 0)
-      q.fillStyle = '#000'
-      q.fillText('J', 0, 0)
-      q.restore()
-      return q.getImageData(0, 0, roamW, roamH).data
-    }
-
-    function isRevealed(x, y, buf, rnd) {
-      if (!buf) return false
-      const cx = (x / 5) | 0
-      const cy = (y / 5) | 0
-      if (cx < 0 || cy < 0 || cx >= roamW || cy >= roamH) return false
-      const a = buf[(cy * roamW + cx) * 4 + 3] ?? 0
-      if (a >= 220) return true
-      if (a <= 8) return false
-      return rnd < a / 255
-    }
-
-    function segDist2(px_, py_, x1, y1, x2, y2) {
-      const ex = x2 - x1
-      const ey = y2 - y1
-      if (ex === 0 && ey === 0) {
-        const qx = px_ - x1
-        const qy = py_ - y1
-        return qx * qx + qy * qy
-      }
-      const s = clamp(((px_ - x1) * ex + (py_ - y1) * ey) / (ex * ex + ey * ey), 0, 1)
-      const qx = px_ - (x1 + ex * s)
-      const qy = py_ - (y1 + ey * s)
-      return qx * qx + qy * qy
-    }
-
-    let inField = false
-    let curX = 0
-    let curY = 0
-    let targX = 0
-    let targY = 0
-    let speed = 0
-
-    const handlePointerMove = (e) => {
-      const r = holder.getBoundingClientRect()
-      const x = e.clientX - r.left
-      const y = e.clientY - r.top
-      if (x >= -40 && y >= -40 && x <= r.width + 40 && y <= r.height + 40) {
-        if (!inField) {
-          inField = true
-          curX = x
-          curY = y
-          speed = 0
-        }
-        targX = x
-        targY = y
-      } else {
-        inField = false
-      }
-    }
-    const handlePointerLeave = () => {
-      inField = false
-    }
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true })
-    window.addEventListener('pointerleave', handlePointerLeave)
-
-    let raf = 0
-    function frame(now) {
-      ctx.clearRect(0, 0, W, H)
-      const roamBuf = drawRoam(now)
-
-      const prevX = curX
-      const prevY = curY
-      if (inField) {
-        curX = targX
-        curY = targY
-      }
-      const moved = Math.hypot(curX - prevX, curY - prevY)
-      speed = 0.92 * speed + 0.08 * moved
-      const moving = moved > 0.001
-
-      const gRef = Math.max(1, wordH)
-      const jitter = 0.08 * gRef
-      const sNorm = clamp(speed / 22, 0, 1)
-      const eased = sNorm * sNorm * (3 - 2 * sNorm)
-      let R = 20 + (clamp(gRef * RADIUS_SCALE * 0.5 + 0.7 * jitter, 24, 0.3 * gRef) - 20) * eased
-      R = clamp(R + Math.sin(0.0032 * now + 0.045 * speed) * jitter * (0.28 + 0.22 * eased), 20, 0.3 * gRef)
-
-      const reach = 1.24 * R
-      const reach2 = reach * reach
-      const minX = Math.min(prevX, curX) - reach
-      const maxX = Math.max(prevX, curX) + reach
-      const minY = Math.min(prevY, curY) - reach
-      const maxY = Math.max(prevY, curY) + reach
-
-      const el = Math.max(1 / DPR, Math.round(0.84 * DPR) / DPR)
-      const idlePaths = [new Path2D(), new Path2D(), new Path2D()]
-      const calmBlue = new Path2D()
-      const haloBlue = new Path2D()
-      const coreBlue = new Path2D()
-
-      for (let i = 0; i < N; i++) {
-        const x = dx[i]
-        const y = dy[i]
-        const revealed = isRevealed(x, y, roamBuf, dither[i])
-
-        let d2 = Infinity
-        if (moving && inField && x >= minX && x <= maxX && y >= minY && y <= maxY) {
-          d2 = segDist2(x, y, prevX, prevY, curX, curY)
-        }
-        const u = Math.sqrt(d2) / Math.max(1, R)
-        const edge = clamp((1.24 - u) / 0.6, 0, 1)
-        const coverage = (edge * edge * (3 - 2 * edge)) ** 1.35
-        const inBrush = u <= 0.64 || thresh[i] <= coverage
-
-        if (d2 <= reach2 && inBrush) {
-          if (active[i]) {
-            close_[i] = Math.min(close_[i], u)
-          } else {
-            close_[i] = u
-            sinceT[i] = now
-          }
-          active[i] = 1
-        }
-
-        const life =
-          Math.max(0, 1 - Math.max(0, (now - sinceT[i]) / FADE_MS) * fadeK[i]) * (1 + (thresh[i] - 0.5) * 0.48)
-        if (active[i] && close_[i] > life) active[i] = 0
-
-        if (active[i] === 1 || revealed) {
-          if (blueKind[i] === 1) {
-            const t = noiseT[i] || 0.5
-            const o = 22e-5 * now
-            const amp = 0.55 + 1.35 * t
-            const s1 = Math.sin(0.025 * x + 0.014 * y + 1.3 * o)
-            const c1 = Math.cos(0.012 * x - 0.02 * y - 0.9 * o)
-            const s2 = Math.sin((x + y) * 0.009 + 0.7 * o)
-            const wx = snap(x + (s1 + 0.7 * s2) * amp)
-            const wy = snap(y + (c1 - 0.5 * s2) * amp)
-            const rHalo = 1.14 * el
-            const rCore = 1.06 * el
-            haloBlue.moveTo(wx + rHalo, wy)
-            haloBlue.arc(wx, wy, rHalo, 0, TAU)
-            coreBlue.moveTo(wx + rCore, wy)
-            coreBlue.arc(wx, wy, rCore, 0, TAU)
-          } else {
-            const sx = snap(x)
-            const sy = snap(y)
-            calmBlue.moveTo(sx + el, sy)
-            calmBlue.arc(sx, sy, el, 0, TAU)
-          }
-        } else {
-          const p = idlePaths[idleBand(x, y, now, bandOff[i])]
-          p.moveTo(x + 0.72, y)
-          p.arc(x, y, 0.72, 0, TAU)
-        }
-      }
-
-      for (let b = 0; b < 3; b++) {
-        ctx.fillStyle = `rgba(${INK[0]},${INK[1]},${INK[2]},${IDLE_ALPHAS[b]})`
-        ctx.fill(idlePaths[b])
-      }
-      ctx.fillStyle = `rgba(${BLUE[0]},${BLUE[1]},${BLUE[2]},0.108)`
-      ctx.fill(haloBlue)
-      ctx.fillStyle = `rgba(${BLUE[0]},${BLUE[1]},${BLUE[2]},0.6)`
-      ctx.fill(coreBlue)
-      ctx.fillStyle = `rgba(${BLUE[0]},${BLUE[1]},${BLUE[2]},0.4)`
-      ctx.fill(calmBlue)
-
-      raf = requestAnimationFrame(frame)
-    }
-
-    let rTimer = 0
-    const resizeObserver = new ResizeObserver(() => {
-      cancelAnimationFrame(rTimer)
-      rTimer = requestAnimationFrame(rebuild)
-    })
-    resizeObserver.observe(holder)
 
     const start = () => {
-      rebuild()
-      raf = requestAnimationFrame(frame)
+      dark()
+      state = 'run'
+      art.classList.add('run')
+      sky.classList.add('run')
+
+      const F = ft.getBoundingClientRect()
+      const w = word.getBoundingClientRect()
+      const ww = w.width
+      const hx = w.left - F.left + ww / 2
+      // where the light lands: the top edge of the letters
+      const hy = w.top - F.top + w.height * 0.2
+      const room = hy + F.top - 96
+      const top = Math.max(64, 120 - F.top)
+      const dy = hy - top
+      const P =
+        room < 190
+          ? [[hx + ww * 0.5 + 120, hy + 64], [hx + ww * 0.44, hy + 10], [hx + ww * 0.16, hy - 34], [hx, hy]]
+          : [[hx + ww * (dy > 210 ? 0.3 : 0.45), top], [hx + ww * 0.18, top + dy * 0.16], [hx + ww * 0.015, hy - Math.max(110, dy * 0.5)], [hx, hy]]
+      const bez = (t) => {
+        const u = 1 - t
+        return [0, 1].map((i) => u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i])
+      }
+
+      // the path, sampled once: it hangs in the blur for a moment, then falls faster and faster
+      const K = 48
+      const halo = []
+      const core = []
+      const tail = []
+      let pv = bez(0)
+      for (let i = 0; i <= K; i++) {
+        const t = i / K
+        const m = t < 0.16 ? 0 : Math.pow((t - 0.16) / 0.84, 2.1)
+        const [x, y] = bez(m)
+        const v = Math.hypot(x - pv[0], y - pv[1])
+        const a = Math.atan2(y - pv[1], x - pv[0])
+        const f = Math.min(1, Math.max(0, (t - 0.08) / 0.62))
+        const e = f * f * (3 - 2 * f)
+        const T = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`
+        halo.push({ offset: t, transform: `${T} scale(${(1.5 - 1.12 * e).toFixed(3)})`, opacity: (Math.min(1, t / 0.22) * (0.2 + 0.75 * e)).toFixed(3) })
+        core.push({ offset: t, transform: `${T} scale(${(0.5 + 0.5 * e).toFixed(3)})`, opacity: (e * e).toFixed(3) })
+        tail.push({ offset: t, transform: `${T} rotate(${a.toFixed(3)}rad) scaleX(${Math.min(1, v / 14).toFixed(3)})`, opacity: (Math.max(0, (t - 0.4) / 0.6) * 0.9).toFixed(3) })
+        pv = [x, y]
+      }
+      const q = (c) => sky.querySelector(c)
+      const L = { duration: FALL, easing: 'linear' }
+      an(q('.ig-halo'), [...halo.slice(0, -1), { ...halo[K], opacity: 0 }], L)
+      an(q('.ig-core'), [...core.slice(0, -1), { ...core[K], opacity: 0 }], L)
+      an(q('.ig-tail'), [...tail.slice(0, -1), { ...tail[K], opacity: 0 }], L)
+
+      const at = `translate(${hx.toFixed(1)}px,${hy.toFixed(1)}px)`
+      const HIT = FALL - 20
+      an(q('.ig-flash'), [{ transform: `${at} scale(.12)`, opacity: 0 }, { transform: `${at} scale(.3)`, opacity: 0.95, offset: 0.12 }, { transform: `${at} scale(1)`, opacity: 0 }], { duration: 520, delay: HIT, easing: 'cubic-bezier(.2,.7,.3,1)' })
+      an(q('.ig-pop'), [{ transform: `${at} scale(.3)`, opacity: 1 }, { transform: `${at} scale(1)`, opacity: 0 }], { duration: 360, delay: HIT, easing: 'ease-out', fill: 'forwards' })
+      an(q('.ig-line'), [{ transform: `${at} scaleX(.05)`, opacity: 0.9 }, { transform: `${at} scaleX(${((ww / 900) * 0.9).toFixed(3)})`, opacity: 0 }], { duration: 520, delay: HIT, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' })
+      sky.querySelectorAll('.ig-em').forEach((el) => {
+        const a = -Math.PI * (0.1 + 0.8 * Math.random())
+        const v = 46 + 96 * Math.random()
+        const X = Math.cos(a) * v * 1.3
+        const Y = Math.sin(a) * v * 0.8
+        const sc = 0.5 + 0.6 * Math.random()
+        an(
+          el,
+          [
+            { transform: `${at} scale(${sc})`, opacity: 1 },
+            { transform: `translate(${(hx + X).toFixed(1)}px,${(hy + Y).toFixed(1)}px) scale(${sc})`, opacity: 0.8, offset: 0.5 },
+            { transform: `translate(${(hx + X * 1.35).toFixed(1)}px,${(hy + Y * 0.75 + 34).toFixed(1)}px) scale(${sc * 0.5})`, opacity: 0 },
+          ],
+          { duration: 520 + 260 * Math.random(), delay: HIT, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' },
+        )
+      })
+
+      // the light runs from the middle to both ends
+      const p = (c) => art.querySelector(c)
+      const O = { duration: OPEN, delay: HIT, easing: 'cubic-bezier(.22,.7,.3,1)' }
+      an(p('.ig-a'), [{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: HIT - 20 })
+      an(p('.ig-l'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], O)
+      an(p('.ig-r'), [{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], O)
+      an(p('.ig-g'), [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 0.9, offset: 0.45 }, { opacity: 0 }], { duration: OPEN + 240, delay: HIT - 20, easing: 'linear' })
+      timer = setTimeout(done, HIT + OPEN + 340)
     }
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(start)
-    } else {
-      start()
+
+    // reached: the top of the word is on screen. Left again: it goes dark, ready for the next time
+    const check = () => {
+      const r = word.getBoundingClientRect()
+      const vh = window.innerHeight
+      if (state === 'idle') {
+        if (r.top < vh * 0.9 && r.bottom > 60) {
+          if (reduce) {
+            state = 'lit'
+            art.classList.add('lit')
+          } else start()
+        }
+      } else if (r.top > vh + 40) dark()
     }
+
+    let seen = false
+    const io = new IntersectionObserver(
+      (es) => {
+        seen = es[0].isIntersecting
+        check()
+      },
+      { rootMargin: '60px 0px', threshold: [0, 0.05, 0.2, 0.4] },
+    )
+    io.observe(word)
+    let tick = false
+    const onScroll = () => {
+      if (tick || (!seen && state === 'idle')) return
+      tick = true
+      requestAnimationFrame(() => {
+        tick = false
+        check()
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    let raf = requestAnimationFrame(() => (raf = requestAnimationFrame(check)))
 
     return () => {
+      io.disconnect()
+      window.removeEventListener('scroll', onScroll)
       cancelAnimationFrame(raf)
-      cancelAnimationFrame(rTimer)
-      resizeObserver.disconnect()
-      window.removeEventListener('pointermove', handlePointerMove)
-      window.removeEventListener('pointerleave', handlePointerLeave)
+      dark()
     }
-  }, [holderRef, canvasRef])
+  }, [footerRef, wordRef, artRef, skyRef])
 }
 
+const linkCls = 'text-[14px] text-fg2 transition-colors duration-300 hover:text-white'
+
+const columns = [
+  {
+    title: 'Site',
+    links: [
+      { label: 'Work', href: '/works' },
+      { label: 'Capabilities', href: '/#services' },
+      { label: 'About', href: '/#bio' },
+      { label: 'FAQ', href: '/#faq' },
+    ],
+  },
+  {
+    title: 'Elsewhere',
+    links: [
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jahan-amir/', external: true },
+      { label: 'GitHub', href: 'https://github.com/Its-jahan', external: true },
+    ],
+  },
+  {
+    title: 'Contact',
+    links: [
+      { label: 'Book a call', href: 'https://calendly.com/apply-jahan/30min', external: true },
+      { label: 'Download my CV', href: '/amirhossein-jahangir-cv.pdf', download: 'Amirhossein-Jahangir-CV.pdf' },
+    ],
+  },
+]
+
 export default function Footer() {
-  const holderRef = useRef(null)
-  const canvasRef = useRef(null)
-  useDotCanvas(holderRef, canvasRef)
+  const footerRef = useRef(null)
+  const wordRef = useRef(null)
+  const artRef = useRef(null)
+  const skyRef = useRef(null)
+  useIgnite(footerRef, wordRef, artRef, skyRef)
 
   return (
-    <footer className="relative overflow-hidden bg-white pb-[4px] pt-[235px]">
-      <Reveal><div className="mx-auto flex w-full max-w-[573px] items-center justify-between">
-        <span className="rounded-full bg-[#f0f0f0] px-3 py-1.5 text-[14px] font-medium tracking-[-0.1504px] text-[#8d8d8d]">
-          v<span className="text-[#646464]">2.0.0</span>
-        </span>
-        <img src={signature} alt="Jahan" className="h-[60px] w-auto mix-blend-multiply" />
-      </div></Reveal>
-      <div
-        ref={holderRef}
-        className="relative mx-auto mt-[67px] w-[1107px] max-w-[92%] select-none"
-        style={{ aspectRatio: '1344 / 343' }}
-        aria-hidden="true"
-      >
-        <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 block size-full" />
+    <footer ref={footerRef} className="relative overflow-hidden bg-black pt-[150px]">
+      {/* the light that falls onto the wordmark */}
+      <div ref={skyRef} className="ig-s" aria-hidden="true">
+        <b className="ig-halo" />
+        <b className="ig-tail" />
+        <b className="ig-core" />
+        <b className="ig-flash" />
+        <b className="ig-line" />
+        <b className="ig-pop" />
+        {Array.from({ length: EMBERS }, (_, i) => (
+          <b key={i} className="ig-em" />
+        ))}
+      </div>
+
+      <div className="relative z-[2] mx-auto w-full max-w-[1120px] px-5 sm:px-8">
+        <div className="grid items-end gap-10 md:grid-cols-[1.5fr_1fr] md:gap-14">
+          <Reveal exit={false}>
+            <span className="v-eyebrow">
+              <span className="size-1.5 rounded-full bg-live shadow-[0_0_8px_1px_rgba(61,220,132,0.6)]" />
+              Ready when you are
+            </span>
+            <h2 className="mt-6 font-condensed text-[clamp(52px,8.4vw,92px)] font-medium uppercase leading-[0.9] tracking-[-0.03em] text-white">
+              Let's design
+              <br />
+              <span className="text-subtle">what's next.</span>
+            </h2>
+          </Reveal>
+          <Reveal delay={120} exit={false}>
+            <p className="v-lede max-w-[360px]">
+              Product design, UI/UX and design systems with an AI-first workflow — remote, from Yerevan, Armenia.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <a href="https://calendly.com/apply-jahan/30min" target="_blank" rel="noreferrer" className="v-btn">
+                Book a call with me
+              </a>
+              <a href="/works" className="v-btn-ghost">
+                See my work
+              </a>
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal exit={false}>
+          <nav
+            aria-label="Footer"
+            className="mt-20 grid grid-cols-2 gap-x-6 gap-y-10 py-10 shadow-[inset_0_1px_0_rgba(255,255,255,0.075)] sm:grid-cols-3"
+          >
+            {columns.map((col) => (
+              <div key={col.title} className="flex flex-col gap-3.5">
+                <p className="v-eyebrow !text-[11px]">{col.title}</p>
+                {col.links.map((l) => (
+                  <a
+                    key={l.label}
+                    href={l.href}
+                    className={linkCls}
+                    {...(l.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    {...(l.download ? { download: l.download } : {})}
+                  >
+                    {l.label}
+                  </a>
+                ))}
+              </div>
+            ))}
+          </nav>
+        </Reveal>
+
+        <div className="flex items-center justify-between gap-4 py-5 text-[12px] text-subtle shadow-[inset_0_1px_0_rgba(255,255,255,0.075)]">
+          <span>© {new Date().getFullYear()} Amirhossein Jahangir</span>
+          <img src={signature} alt="Jahan" className="h-9 w-auto opacity-60 invert" />
+          <span className="font-mono">v2.0</span>
+        </div>
+      </div>
+
+      {/* the wordmark: dim until the light reaches it */}
+      <div className="relative mt-4 flex justify-center" aria-hidden="true">
+        <div ref={wordRef} className="ig-word relative select-none">
+          <span className="ig-dim">{WORD}</span>
+          <div ref={artRef} className="ig-art">
+            <i className="ig-a">
+              <span className="ig-text">{WORD}</span>
+              <span className="ig-text ig-fog">{WORD}</span>
+            </i>
+            <i className="ig-g">
+              <span className="ig-text ig-text--glow">{WORD}</span>
+            </i>
+            <i className="ig-l" />
+            <i className="ig-r" />
+          </div>
+        </div>
       </div>
     </footer>
   )

@@ -348,17 +348,17 @@ function ProjectRow({ project, index }) {
           {/* case-study text */}
           <div className="flex flex-col justify-center">
             <Reveal>
-              <span className="font-mono text-[13px] italic text-[#8d8d8d]">{project.id}</span>
-              <h2 className="mt-2 font-display text-[28px] font-medium leading-[34px] tracking-[-0.23px] text-[#202020]">
+              <span className="font-mono text-[12.5px] text-subtle">{project.id}</span>
+              <h2 className="mt-2 font-display text-[30px] font-medium leading-[1.12] tracking-[-0.03em] text-white">
                 {project.title}
               </h2>
-              <span className="mt-3 inline-block w-fit rounded-full border border-[#e8e8e8] bg-white px-[10px] py-[3px] font-mono text-[12px] italic text-[#646464]">
+              <span className="mt-3 inline-block w-fit rounded-full bg-white/[0.06] px-[10px] py-[4px] font-mono text-[11.5px] text-fg2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
                 {project.tag}
               </span>
-              <p className="mt-4 max-w-[340px] text-[16px] leading-[24px] tracking-[-0.2px] text-[#6c6c6c]">
+              <p className="mt-4 max-w-[340px] text-[15.5px] leading-[1.6] text-muted">
                 {project.desc}
               </p>
-              <span className="mt-5 inline-flex items-center gap-1.5 font-inter text-[13px] font-medium tracking-[-0.1px] text-[#0a9dff]">
+              <span className="mt-5 inline-flex items-center gap-1.5 font-inter text-[13px] font-medium text-vio-l">
                 View project →
               </span>
             </Reveal>
@@ -367,7 +367,7 @@ function ProjectRow({ project, index }) {
           {/* media frame */}
           <div
             ref={frameRef}
-            className="relative h-[52vh] overflow-hidden rounded-[20px] bg-[#f6f6f6] shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_24px_60px_-24px_rgba(0,0,0,0.18)] md:h-[74vh]"
+            className="relative h-[52vh] overflow-hidden rounded-[20px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_30px_80px_-30px_rgba(108,92,255,0.35)] md:h-[74vh]"
             style={{
               display: 'flex',
               alignItems: isScrollable ? 'flex-start' : 'center',
@@ -421,19 +421,20 @@ function ProjectRow({ project, index }) {
 
 export default function Works() {
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-white">
+    <div className="relative min-h-screen overflow-x-clip">
       <Navigation />
 
       <main className="relative mx-auto flex max-w-[1160px] flex-col px-5">
         {/* page intro */}
         <div className="flex flex-col items-center pt-[96px] text-center">
           <Reveal once duration={950}>
-            <h1 className="font-display text-[34px] font-medium leading-[42px] tracking-[-0.3px] text-[#18181a] sm:text-[44px] sm:leading-[52px]">
-              A selection of <em className="font-serif italic">the work</em>
+            <span className="v-eyebrow">Selected work</span>
+            <h1 className="v-h2 mt-5">
+              A selection<em>of the work.</em>
             </h1>
           </Reveal>
           <Reveal once delay={120} duration={950}>
-            <p className="mt-4 max-w-[560px] text-[17px] leading-[26px] tracking-[-0.3px] text-[#6c6c6c]">
+            <p className="v-lede mt-5 max-w-[560px]">
               A curated collection of projects across brand strategy, visual identity, web design, development,
               and visual content. Each project represents a specific brief, a specific challenge, and a specific
               outcome.

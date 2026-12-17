@@ -22,16 +22,18 @@ export default function Navigation() {
 
   return (
     <>
-      {/* spacer preserves the original in-flow height (pt-5 + 45px pill) */}
-      <div className="h-[65px]" />
+      {/* spacer preserves the original in-flow height (pt-5 + 50px pill) */}
+      <div className="h-[70px]" />
 
       <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center pt-5">
         <nav
-          className="pointer-events-auto flex items-center rounded-[32px] border border-[#dedede] bg-white/85 px-[8px] backdrop-blur-md"
+          className="pointer-events-auto flex items-center rounded-full bg-[rgba(24,24,29,0.72)] pl-[8px] pr-[8px] [-webkit-backdrop-filter:blur(28px)_saturate(1.6)] [backdrop-filter:blur(28px)_saturate(1.6)]"
           style={{
-            height: compact ? 40 : 45,
+            height: compact ? 44 : 50,
             gap: compact ? 20 : 'clamp(14px, 4.5vw, 64px)',
-            boxShadow: compact ? '0 8px 24px -12px rgba(0,0,0,0.18)' : '0 0 0 rgba(0,0,0,0)',
+            boxShadow: compact
+              ? 'inset 0 0 0 1px rgba(255,255,255,0.08), 0 18px 40px -18px rgba(0,0,0,0.95)'
+              : 'inset 0 0 0 1px rgba(255,255,255,0.07), 0 18px 40px -22px rgba(0,0,0,0.9)',
             transition: `height 450ms ${EASE}, box-shadow 450ms ${EASE}`,
           }}
         >
@@ -39,10 +41,10 @@ export default function Navigation() {
             <img
               src={headshot}
               alt="Amirhossein Jahangir"
-              className="rounded-full object-cover"
+              className="rounded-full object-cover ring-1 ring-white/15"
               style={{ width: compact ? 23 : 27, height: compact ? 23 : 27, transition: `width 450ms ${EASE}, height 450ms ${EASE}` }}
             />
-            <span className="whitespace-nowrap font-satoshi text-[14px] font-bold leading-[15.68px] tracking-[-0.14px] text-black">
+            <span className="whitespace-nowrap font-sans text-[14px] font-semibold leading-[15.68px] tracking-[-0.14px] text-ink">
               Amirhossein Jahangir
             </span>
           </a>
@@ -64,7 +66,7 @@ export default function Navigation() {
                   key={link.name}
                   href={link.name === 'Work' ? '/works' : link.href}
                   tabIndex={compact ? -1 : 0}
-                  className="whitespace-nowrap font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-black"
+                  className="whitespace-nowrap font-sans text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-fg2 transition-colors hover:text-white"
                 >
                   {link.name}
                 </a>
@@ -76,7 +78,7 @@ export default function Navigation() {
               href="/amirhossein-jahangir-cv.pdf"
               download="Amirhossein-Jahangir-CV.pdf"
               aria-label="Download my CV"
-              className="-mx-2 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[24px] px-2 font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-black transition-colors hover:bg-black/[0.04]"
+              className="-mx-2 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 font-sans text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-fg2 transition-colors hover:bg-white/[0.06] hover:text-white"
               style={{
                 paddingTop: compact ? 5 : 7,
                 paddingBottom: compact ? 5 : 7,
@@ -93,12 +95,8 @@ export default function Navigation() {
               href="https://calendly.com/apply-jahan/30min"
               target="_blank"
               rel="noreferrer"
-              className="shrink-0 whitespace-nowrap rounded-[24px] border border-[#dedede] bg-[#fafafa] px-[13px] font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-black shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-              style={{
-                paddingTop: compact ? 5 : 7,
-                paddingBottom: compact ? 5 : 7,
-                transition: `padding 450ms ${EASE}`,
-              }}
+              className="v-btn v-btn--sm shrink-0"
+              style={{ height: compact ? 30 : 34 }}
             >
               Book a call
             </a>

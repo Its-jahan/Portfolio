@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
    storytelling sections, and a blur/fade Reveal for in-flow content.
    Easing matches the reference site: cubic-bezier(0.22, 1, 0.36, 1). */
 
-export const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
+export const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)' // the design file's reveal curve
 export const SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)' // slight overshoot, iMessage pop
 
 export const clamp01 = (v) => Math.min(1, Math.max(0, v))
@@ -132,7 +132,7 @@ export function useAnimatedTrigger(active, duration = 800, ease = easeInOut) {
 
    Entrance stays time-based (a smooth blur-up the first time the block
    enters). Exit is position-based so it tracks the scrollbar exactly. */
-export function Reveal({ children, delay = 0, y = 26, blur = 10, duration = 850, once = false, exit = true, className = '' }) {
+export function Reveal({ children, delay = 0, y = 26, blur = 14, duration = 1100, once = false, exit = true, className = '' }) {
   const ref = useRef(null)
   const [shown, setShown] = useState(reducedMotion())
   const [ex, setEx] = useState(0) // exit progress 0..1

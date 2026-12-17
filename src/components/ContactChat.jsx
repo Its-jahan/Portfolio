@@ -10,11 +10,11 @@ const EMAIL = 'apply.jahan@gmail.com'
 function TypingDots() {
   return (
     <div className="flex w-full justify-start">
-      <div className="flex h-[33px] w-[58px] items-center justify-center gap-[4px] rounded-t-[18px] rounded-bl-[5px] rounded-br-[18px] bg-[#f0f1f3]">
+      <div className="flex h-[33px] w-[58px] items-center justify-center gap-[4px] rounded-t-[18px] rounded-bl-[5px] rounded-br-[18px] bg-[#1c1c22] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)]">
         {[0, 1, 2].map((i) => (
           <span
             key={i}
-            className="size-[7px] rounded-full bg-[#a8adb4]"
+            className="size-[7px] rounded-full bg-[#6b6b76]"
             style={{ animation: `typing-dot 1.2s ease-in-out ${i * 0.18}s infinite` }}
           />
         ))}
@@ -52,8 +52,8 @@ function Bubble({ from, children }) {
     <p
       className={`max-w-[420px] rounded-t-[18px] px-3.5 py-[7px] font-chat text-[14px] leading-[19.6px] ${
         isMe
-          ? 'rounded-bl-[18px] rounded-br-[5px] bg-[#3b5bff] text-white'
-          : 'rounded-bl-[5px] rounded-br-[18px] bg-[#f0f1f3] text-[#111]'
+          ? 'rounded-bl-[18px] rounded-br-[5px] bg-[linear-gradient(135deg,#7a6bff,#5b4be6)] text-white shadow-[0_6px_18px_-10px_rgba(108,92,255,0.9)]'
+          : 'rounded-bl-[5px] rounded-br-[18px] bg-[#1c1c22] text-fg2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)]'
       }`}
     >
       {children}
@@ -110,7 +110,7 @@ export default function ContactChat() {
     {
       from: 'them',
       node: (
-        <div className="rounded-2xl bg-[#f0f1f3] px-3.5 py-2.5 font-chat text-[14px] leading-[22.4px] text-[#111]">
+        <div className="rounded-2xl bg-[#1c1c22] px-3.5 py-2.5 font-mono text-[14px] leading-[22.4px] text-ink shadow-[inset_0_0_0_1px_rgba(179,170,255,0.18)]">
           {EMAIL}
         </div>
       ),
@@ -122,11 +122,11 @@ export default function ContactChat() {
         <button
           type="button"
           onClick={handleCopy}
-          className="flex h-[31px] items-center justify-center gap-2 rounded-full bg-white px-3 font-inter font-medium text-[13px] leading-none text-[#111] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]"
+          className="flex h-[32px] items-center justify-center gap-2 rounded-full bg-white/[0.08] px-3.5 font-inter font-medium text-[13px] leading-none text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-[14px] transition-colors hover:bg-white/[0.13]"
         >
-          <img src={iconCopy} alt="" className="size-3.5" />
+          <img src={iconCopy} alt="" className="size-3.5 invert" />
           {copied ? 'Copied!' : 'Copy'}
-          <kbd className="rounded-[5px] bg-white px-1 py-px font-mono text-[10px] leading-4 text-[#555] shadow-[0_1px_0_rgba(0,0,0,0.08)]">
+          <kbd className="rounded-[5px] bg-white/[0.08] px-1 py-px font-mono text-[10px] leading-4 text-muted shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)]">
             C
           </kbd>
         </button>
@@ -141,9 +141,9 @@ export default function ContactChat() {
           href="https://www.linkedin.com/in/jahan-amir/"
           target="_blank"
           rel="noreferrer"
-          className="flex h-[31px] items-center justify-center gap-2 rounded-full bg-white px-3 font-inter font-medium text-[13px] leading-none text-[#111] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]"
+          className="flex h-[32px] items-center justify-center gap-2 rounded-full bg-white/[0.08] px-3.5 font-inter font-medium text-[13px] leading-none text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-[14px] transition-colors hover:bg-white/[0.13]"
         >
-          <img src={iconLinkedin} alt="" className="size-3.5" />
+          <img src={iconLinkedin} alt="" className="size-3.5 invert" />
           Connect on LinkedIn
         </a>
       ),
@@ -156,9 +156,9 @@ export default function ContactChat() {
           href="https://github.com/Its-jahan"
           target="_blank"
           rel="noreferrer"
-          className="flex h-[31px] items-center justify-center gap-2 rounded-full bg-white px-3 font-inter font-medium text-[13px] leading-none text-[#111] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]"
+          className="flex h-[32px] items-center justify-center gap-2 rounded-full bg-white/[0.08] px-3.5 font-inter font-medium text-[13px] leading-none text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-[14px] transition-colors hover:bg-white/[0.13]"
         >
-          <img src={iconGithub} alt="" className="size-3.5" />
+          <img src={iconGithub} alt="" className="size-3.5 invert" />
           Star me on GitHub
         </a>
       ),

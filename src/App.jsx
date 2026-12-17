@@ -16,12 +16,12 @@ import WorkDetail from './pages/WorkDetail'
 
 function Home() {
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-white">
-      {/* Column guide lines from the design file: solid #EDEDED at the content
+    <div className="relative min-h-screen overflow-x-clip">
+      {/* Column guide lines: hairlines at the content
           column edges, running from the top to just above the Bio section */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 z-0 hidden h-[3808px] w-[712px] -translate-x-1/2 border-l border-r border-[#ededed] md:block"
+        className="pointer-events-none absolute left-1/2 top-0 z-0 hidden h-[3808px] w-[712px] -translate-x-1/2 border-l border-r border-white/[0.06] md:block"
       />
 
       <Navigation />
