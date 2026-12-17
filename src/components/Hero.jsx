@@ -1,6 +1,9 @@
 import jakubLogo from '../assets/jakub-logo.svg'
 import { Reveal } from './motion'
 
+// served from public/; downloads under the name set on the link below
+const CV_FILE = '/amirhossein-jahangir-cv.pdf'
+
 function Dot() {
   return (
     <span className="inline-flex size-[9px] shrink-0 items-center justify-center rounded-full bg-[#e0e0e0]">
@@ -89,22 +92,32 @@ export default function Hero() {
       </div></Reveal>
 
       {/* CTAs with "Call To Action" annotation */}
-      <Reveal once delay={280} duration={950}><div className="relative flex items-center gap-2">
+      <Reveal once delay={280} duration={950}><div className="relative flex flex-wrap items-center justify-center gap-2">
         <a
           href="https://calendly.com/apply-jahan/30min"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-[38px] items-center justify-center rounded-full border border-black bg-black px-4 font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.4),0_25px_25px_-3.75px_rgba(0,0,0,0.11)]"
+          className="inline-flex h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-black bg-black px-4 font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.4),0_25px_25px_-3.75px_rgba(0,0,0,0.11)]"
         >
           Book a call with me
         </a>
         <a
+          href={CV_FILE}
+          download="Amirhossein-Jahangir-CV.pdf"
+          className="inline-flex h-[38px] shrink-0 items-center justify-center whitespace-nowrap gap-1.5 rounded-full border border-[#e0e0e0] bg-white px-4 font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-[#18181a] shadow-[0_1px_1px_rgba(0,0,0,0.06),0_2px_2px_rgba(0,0,0,0.04)]"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.5v8m0 0L4.75 7.25M8 10.5l3.25-3.25M3 13.5h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Download my CV
+        </a>
+        <a
           href="/works"
-          className="inline-flex h-[38px] items-center justify-center rounded-full border border-[#e0e0e0] bg-white px-4 font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-[#18181a] shadow-[0_1px_1px_rgba(0,0,0,0.06),0_2px_2px_rgba(0,0,0,0.04)]"
+          className="inline-flex h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#e0e0e0] bg-white px-4 font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-[#18181a] shadow-[0_1px_1px_rgba(0,0,0,0.06),0_2px_2px_rgba(0,0,0,0.04)]"
         >
           See my work
         </a>
-        <div className="absolute left-full top-1/2 hidden -translate-y-1/2 items-center gap-2 pl-2 sm:flex">
+        <div className="absolute left-full top-1/2 hidden -translate-y-1/2 items-center gap-2 pl-2 lg:flex">
           <span className="h-px w-4 border-t border-dashed border-[#e0e0e0]" />
           <Dot />
           <div className="rounded-lg bg-white px-1.5 py-1 shadow-[0_0_0_rgba(0,0,0,0.06),0_1px_1px_rgba(0,0,0,0.06),0_2px_2px_rgba(0,0,0,0.04)]">
