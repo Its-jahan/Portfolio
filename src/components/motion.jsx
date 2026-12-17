@@ -132,7 +132,7 @@ export function useAnimatedTrigger(active, duration = 800, ease = easeInOut) {
 
    Entrance stays time-based (a smooth blur-up the first time the block
    enters). Exit is position-based so it tracks the scrollbar exactly. */
-export function Reveal({ children, delay = 0, y = 26, blur = 14, duration = 1100, once = false, exit = true, className = '' }) {
+export function Reveal({ children, delay = 0, y = 26, blur = 14, duration = 1100, once = true, exit = false, className = '' }) {
   const ref = useRef(null)
   const [shown, setShown] = useState(reducedMotion())
   const [ex, setEx] = useState(0) // exit progress 0..1

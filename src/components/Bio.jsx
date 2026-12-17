@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Reveal, reducedMotion } from './motion'
 
 // Reverse-chronological by start date. Every role is remote.
-const timeline = [
+export const timeline = [
   {
     role: 'UI/UX Designer',
     company: 'Blazing Boost',
@@ -24,7 +24,7 @@ const timeline = [
   { role: 'Freelance UI/UX Designer', company: 'Self-employed', dates: 'Apr 2020 → Now' },
 ]
 
-function StatueGlitch() {
+export function StatueGlitch() {
   const ref = useRef(null)
   const [glitching, setGlitching] = useState(false)
   const [glitchType, setGlitchType] = useState(-1)

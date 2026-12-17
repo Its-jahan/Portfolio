@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import headshot from '../assets/headshot.png'
 import { Reveal, EASE } from './motion'
+import { Section } from './v2/Section'
 
 const faqs = [
   {
@@ -43,84 +45,87 @@ export default function Faq() {
   const [open, setOpen] = useState(0)
 
   return (
-    <section id="faq" className="flex w-full flex-col gap-10">
-      <Reveal>
-        <div className="flex flex-col items-center text-center">
-          <span className="v-eyebrow">FAQ</span>
-          <h2 className="v-h2 mt-5 !text-[clamp(32px,4.4vw,48px)]">
-            Questions,<em>answered.</em>
-          </h2>
-        </div>
-      </Reveal>
-
-      <div className="flex w-full flex-col">
-        {faqs.map((item, i) => {
-          const isOpen = open === i
-          const id = `faq-a-${i}`
-          return (
-            <Reveal key={item.q} delay={i * 80}>
-              <div
-                className={i < faqs.length - 1 ? 'shadow-[inset_0_-1px_0_rgba(255,255,255,0.075)]' : ''}
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  aria-expanded={isOpen}
-                  aria-controls={id}
-                  className="group flex w-full items-center justify-between gap-6 py-5 text-left"
+    <Section id="faq">
+      <div className="grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-14">
+        <div>
+          <div className="lg:sticky lg:top-[120px]">
+            <Reveal>
+              <span className="v-eyebrow">FAQ</span>
+              <h2 className="v-h2 mt-5">
+                Questions,<em>answered.</em>
+              </h2>
+            </Reveal>
+            <Reveal delay={120}>
+              <div className="v-panel v-light mt-8 max-w-[360px] p-6">
+                <img src={headshot} alt="" className="size-10 rounded-full object-cover ring-1 ring-white/15" />
+                <p className="mt-4 text-[17px] font-medium tracking-[-0.02em] text-ink">Still have a question?</p>
+                <p className="mt-1.5 text-[14px] leading-[1.5] text-muted">
+                  Book a 30-minute call and ask me anything about your product.
+                </p>
+                <a
+                  href="https://calendly.com/apply-jahan/30min"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="v-btn v-btn--sm mt-5 !h-[36px]"
                 >
-                  <span
-                    className={`text-[17px] font-medium leading-[1.4] tracking-[-0.02em] transition-colors duration-300 ${
-                      isOpen ? 'text-white' : 'text-fg2 group-hover:text-white'
-                    }`}
-                  >
-                    {item.q}
-                  </span>
-                  <PlusIcon open={isOpen} />
-                </button>
-                <div
-                  id={id}
-                  className="grid transition-[grid-template-rows] duration-500"
-                  style={{ gridTemplateRows: isOpen ? '1fr' : '0fr', transitionTimingFunction: EASE }}
-                >
-                  <div className="overflow-hidden">
-                    <p
-                      className="max-w-[560px] pb-6 pr-10 text-[15px] leading-[1.6] text-muted"
-                      style={{
-                        opacity: isOpen ? 1 : 0,
-                        transform: isOpen ? 'none' : 'translateY(-6px)',
-                        filter: isOpen ? 'none' : 'blur(4px)',
-                        transition: `opacity 0.45s ${EASE}, transform 0.5s ${EASE}, filter 0.45s ${EASE}`,
-                      }}
-                    >
-                      {item.a}
-                    </p>
-                  </div>
-                </div>
+                  Book a call
+                </a>
               </div>
             </Reveal>
-          )
-        })}
-      </div>
-
-      <Reveal>
-        <div className="v-panel v-light flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-[17px] font-medium tracking-[-0.02em] text-ink">Still have a question?</p>
-            <p className="mt-1.5 text-[14px] leading-[1.5] text-muted">
-              Book a 30-minute call and ask me anything about your product.
-            </p>
           </div>
-          <a
-            href="https://calendly.com/apply-jahan/30min"
-            target="_blank"
-            rel="noreferrer"
-            className="v-btn v-btn--sm !h-[38px] !px-[18px] shrink-0"
-          >
-            Book a call
-          </a>
         </div>
-      </Reveal>
-    </section>
+
+        <div className="flex w-full flex-col">
+          {faqs.map((item, i) => {
+            const isOpen = open === i
+            const id = `faq-a-${i}`
+            return (
+              <Reveal key={item.q} delay={i * 80}>
+                <div className="shadow-[inset_0_-1px_0_rgba(255,255,255,0.075)]">
+                  <button
+                    type="button"
+                    onClick={() => setOpen(isOpen ? null : i)}
+                    aria-expanded={isOpen}
+                    aria-controls={id}
+                    className="group flex w-full items-center justify-between gap-6 py-6 text-left"
+                  >
+                    <span className="flex items-baseline gap-4">
+                      <span className="font-mono text-[11px] text-subtle">0{i + 1}</span>
+                      <span
+                        className={`text-[18px] font-medium leading-[1.4] tracking-[-0.02em] transition-colors duration-300 ${
+                          isOpen ? 'text-white' : 'text-fg2 group-hover:text-white'
+                        }`}
+                      >
+                        {item.q}
+                      </span>
+                    </span>
+                    <PlusIcon open={isOpen} />
+                  </button>
+                  <div
+                    id={id}
+                    className="grid transition-[grid-template-rows] duration-500"
+                    style={{ gridTemplateRows: isOpen ? '1fr' : '0fr', transitionTimingFunction: EASE }}
+                  >
+                    <div className="overflow-hidden">
+                      <p
+                        className="max-w-[620px] pb-7 pl-[42px] pr-10 text-[15px] leading-[1.65] text-muted"
+                        style={{
+                          opacity: isOpen ? 1 : 0,
+                          transform: isOpen ? 'none' : 'translateY(-6px)',
+                          filter: isOpen ? 'none' : 'blur(4px)',
+                          transition: `opacity 0.45s ${EASE}, transform 0.5s ${EASE}, filter 0.45s ${EASE}`,
+                        }}
+                      >
+                        {item.a}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            )
+          })}
+        </div>
+      </div>
+    </Section>
   )
 }

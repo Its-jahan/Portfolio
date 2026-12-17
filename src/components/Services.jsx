@@ -4,6 +4,7 @@ import accessibility from '../assets/service-accessibility.png'
 import chatgptLogo from '../assets/chatgpt-logo.svg'
 import aiIcon from '../assets/ai-icon.svg'
 import { Reveal } from './motion'
+import { Section, SectionHead } from './v2/Section'
 
 const services = [
   {
@@ -45,24 +46,16 @@ function AiTile() {
 
 export default function Services() {
   return (
-    <section id="services" className="flex w-full flex-col items-center gap-10">
-      <Reveal>
-        <div className="flex flex-col items-center text-center">
-          <span className="v-eyebrow">Capabilities</span>
-          <h2 className="v-h2 mt-5 !text-[clamp(32px,4.4vw,48px)]">
-            My capabilities<em>that fulfill all your wishes.</em>
-          </h2>
-          <p className="v-lede mt-4 max-w-[380px] !text-[15px]">
-            Across phones, desktops, browsers, clouds, and every surface where work actually happens.
-          </p>
-        </div>
-      </Reveal>
+    <Section id="services">
+      <SectionHead eyebrow="Capabilities" title="What I bring" em="to a product team.">
+        Across phones, desktops, browsers, clouds, and every surface where work actually happens.
+      </SectionHead>
 
-      <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {services.map((service, si) => (
-          <Reveal key={service.title} delay={si % 2 === 0 ? 0 : 120} className="h-full">
+          <Reveal key={service.title} delay={si * 90} className="h-full">
             <article className="v-panel v-light group flex h-full flex-col overflow-hidden !rounded-[22px] p-2">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] ring-1 ring-white/[0.07]">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] lg:aspect-square ring-1 ring-white/[0.07]">
                 {service.isAi ? (
                   <AiTile />
                 ) : (
@@ -70,20 +63,20 @@ export default function Services() {
                     src={service.image}
                     alt=""
                     loading="lazy"
-                    className="size-full object-cover brightness-[0.92] transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                    className="size-full object-cover brightness-[0.92] transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
                   />
                 )}
-                {/* settle the image into the dark card */}
                 <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(12,12,16,0.55))]" />
+                <span className="absolute left-3 top-3 font-mono text-[11px] text-white/60">0{si + 1}</span>
               </div>
-              <div className="flex flex-col gap-2 px-4 pb-5 pt-5">
+              <div className="flex flex-col gap-2 px-3 pb-4 pt-5">
                 <h3 className="text-[17px] font-medium leading-tight tracking-[-0.02em] text-ink">{service.title}</h3>
-                <p className="text-[14px] leading-[1.55] text-muted">{service.body}</p>
+                <p className="text-[13.5px] leading-[1.55] text-muted">{service.body}</p>
               </div>
             </article>
           </Reveal>
         ))}
       </div>
-    </section>
+    </Section>
   )
 }

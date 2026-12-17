@@ -6,8 +6,8 @@ import { Reveal, EASE } from './motion'
    (not a static image): a control in the footer changes something in the
    card body. Built from the Figma "all cards" frame (node 164-2974). */
 
-const CARD_W = 524
-const CARD_H = 336
+export const CARD_W = 524
+export const CARD_H = 336
 
 /* ── shared bits ─────────────────────────────────────────────────────── */
 
@@ -447,7 +447,7 @@ function BorderSlide() {
   )
 }
 
-const SLIDES = [
+export const SLIDES = [
   DetailsSlide,
   TextRevealSlide,
   RotateSlide,

@@ -1,137 +1,109 @@
-import { useEffect, useRef, useState } from 'react'
-import jakubLogo from '../assets/jakub-logo.svg'
+import waxSeal from '../assets/Stamped.svg'
+import { StatueGlitch } from './Bio'
 import { Reveal } from './motion'
+import { Arrow } from './v2/Section'
 
-function Dot() {
-  return (
-    <span className="inline-flex size-[9px] shrink-0 items-center justify-center rounded-full bg-white/20">
-      <span className="size-[5px] rounded-full bg-black" />
-    </span>
-  )
-}
-
-// a Figma-style annotation chip, dark
-function Chip({ children, swatch }) {
-  return (
-    <div className="flex items-center gap-1.5 rounded-lg bg-[#16161b] py-1 pl-1.5 pr-1.5 shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_8px_18px_-10px_rgba(0,0,0,0.9)]">
-      {swatch && <span className="size-4 shrink-0 rounded border border-white/15" style={{ background: swatch }} />}
-      <span className="whitespace-nowrap font-mono text-xs italic text-muted">{children}</span>
-    </div>
-  )
-}
-
-const TITLE = 'whitespace-nowrap text-[clamp(40px,7.4vw,68px)] font-medium leading-[1.02] tracking-[-0.045em]'
+const recent = [
+  { co: 'GerdoAI', role: 'Founder', when: '2025 → Now', live: true },
+  { co: 'Blazing Boost', role: 'UI/UX Designer', when: '2026' },
+  { co: 'micro1', role: 'UI & Motion Designer', when: '2024' },
+  { co: 'Creator Core', role: 'Product Designer', when: '2023 → 2026' },
+]
 
 export default function Hero() {
-  // the dimension label reads the real size of the selected word
-  const boxRef = useRef(null)
-  const [size, setSize] = useState(null)
-  useEffect(() => {
-    const el = boxRef.current
-    if (!el) return
-    const measure = () => setSize([Math.round(el.offsetWidth), Math.round(el.offsetHeight)])
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    document.fonts?.ready.then(measure)
-    return () => ro.disconnect()
-  }, [])
-
   return (
-    <div className="relative flex w-full flex-col items-center pt-[84px]">
-      {/* a violet bloom behind the title */}
+    <section className="relative px-[clamp(20px,4vw,48px)] pb-[clamp(64px,8vw,104px)] pt-[clamp(48px,7vw,96px)]">
+      {/* violet bloom behind the title */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[40px] -z-10 h-[420px] w-[760px] -translate-x-1/2 rounded-full opacity-70 blur-[90px]"
-        style={{ background: 'radial-gradient(closest-side, rgba(133,120,255,0.42), rgba(108,92,255,0.12) 60%, transparent)' }}
+        className="pointer-events-none absolute left-[-10%] top-[-140px] h-[520px] w-[80%] bg-[radial-gradient(closest-side,rgba(108,92,255,0.22),rgba(108,92,255,0.06)_55%,transparent)] blur-[10px]"
       />
 
-      <Reveal once>
+      <Reveal>
         <span className="v-eyebrow">
-          <span className="size-1.5 rounded-full bg-vio2 shadow-[0_0_10px_2px_rgba(133,120,255,0.7)]" />
+          <span className="size-1.5 rounded-full bg-live shadow-[0_0_8px_1px_rgba(61,220,132,0.6)]" />
           Product designer · Yerevan, Armenia
         </span>
       </Reveal>
+      <Reveal delay={80}>
+        <h1 className="v-hero-title relative mt-6 max-w-[1100px]">
+          I make complex systems
+          <span className="v-grad block pb-[0.06em]">feel quietly intelligent.</span>
+        </h1>
+      </Reveal>
 
-      <h1 className="sr-only">Elevating your brand, engineering design. Amirhossein Jahangir, product designer.</h1>
-      <Reveal once delay={80}>
-        <div aria-hidden="true" className="mt-[64px] flex w-full max-w-[720px] flex-col items-center text-center">
-          {/* "Elevating" with the colour-code annotation */}
-          <div className="relative inline-block">
-            <p className={`${TITLE} text-ink`}>Elevating</p>
-            <div className="absolute -left-[150px] top-0 hidden -translate-y-full flex-col items-start sm:flex">
-              <Chip swatch="#f5f5f7">oklch(0.97 0 0)</Chip>
-              <div className="ml-[55px] flex flex-col items-center">
-                <span className="h-3 w-px border-l border-dashed border-white/20" />
-                <Dot />
+      <div className="mt-[clamp(40px,5vw,64px)] grid gap-5 lg:grid-cols-[1.7fr_1fr] lg:gap-14">
+        {/* the studio panel: the bust on an engineering grid */}
+        <Reveal delay={160} className="h-full">
+          <div className="v-panel v-light relative h-[clamp(400px,42vw,500px)] overflow-hidden">
+            <div className="v-gridlines absolute inset-0 [mask-image:radial-gradient(70%_70%_at_50%_45%,#000,transparent)]" />
+            <div
+              aria-hidden="true"
+              className="absolute bottom-[-18%] left-1/2 h-[60%] w-[70%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(108,92,255,0.4),rgba(108,92,255,0.1)_60%,transparent)]"
+            />
+            <div className="absolute inset-x-0 bottom-0 flex justify-center">
+              <StatueGlitch />
+            </div>
+
+            <span className="v-chip absolute left-4 top-4 sm:left-5 sm:top-5">
+              <span className="size-1.5 rounded-full bg-live shadow-[0_0_8px_1px_rgba(61,220,132,0.6)]" />
+              Now · Founder at GerdoAI
+            </span>
+            <span className="v-chip absolute right-4 top-4 hidden font-mono !text-[11.5px] sm:right-5 sm:top-5 sm:inline-flex">
+              2020 → 2026
+            </span>
+            <div className="absolute bottom-4 left-4 flex items-center gap-2.5 sm:bottom-5 sm:left-5">
+              <img src={waxSeal} alt="" className="w-11" />
+              <div className="leading-tight">
+                <p className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted">Figma Expert</p>
+                <p className="font-serif text-[16px] italic text-ink">Amirhossein Jahangir</p>
               </div>
             </div>
+            <span className="v-chip absolute bottom-4 right-4 hidden sm:bottom-5 sm:right-5 sm:inline-flex">Working remotely</span>
           </div>
+        </Reveal>
 
-          {/* "Your brand, Engineering" with the selection box on Engineering */}
-          <div className="flex flex-wrap items-center justify-center gap-x-3">
-            <p className={`${TITLE} text-ink`}>Your brand,</p>
-            <span ref={boxRef} className="relative inline-block">
-              <p className={`${TITLE} text-ink`}>Engineering</p>
-              <div className="absolute -top-2 right-[28px] hidden -translate-y-full flex-col items-center sm:flex">
-                <Chip>{size ? `${size[0]} × ${size[1]}` : '\u00a0'}</Chip>
-                <span className="mt-1 h-2 w-px border-l border-dashed border-white/20" />
-                <Dot />
+        <Reveal delay={240} className="h-full">
+          <div className="flex h-full flex-col justify-between gap-8">
+            <div>
+              <p className="text-[17px] leading-[1.6] text-fg2">
+                I&rsquo;m Amirhossein — a product designer working across UI/UX and design systems with an{' '}
+                <span className="text-white">AI-first workflow</span>. Designing since 2020.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <a href="https://calendly.com/apply-jahan/30min" target="_blank" rel="noreferrer" className="v-btn">
+                  Book a call with me
+                  <Arrow />
+                </a>
+                <a href="#work" className="v-btn-ghost">
+                  See my work
+                </a>
               </div>
-              <span className="pointer-events-none absolute -inset-1.5 border border-vio2 bg-[rgba(133,120,255,0.07)]" />
-              {['-left-1.5 -top-1.5 -translate-x-1/2 -translate-y-1/2', '-right-1.5 -top-1.5 translate-x-1/2 -translate-y-1/2', '-bottom-1.5 -left-1.5 -translate-x-1/2 translate-y-1/2', '-bottom-1.5 -right-1.5 translate-x-1/2 translate-y-1/2'].map((pos) => (
-                <span key={pos} className={`pointer-events-none absolute size-1.5 border border-vio2 bg-black ${pos}`} />
-              ))}
-            </span>
-          </div>
+            </div>
 
-          {/* "Design" in the violet gradient, with the font-name annotation */}
-          <div className="relative inline-block">
-            <p className="v-grad whitespace-nowrap pr-2 font-serif text-[clamp(46px,8.4vw,80px)] italic leading-[1.05] tracking-[-0.02em]">Design</p>
-            <div className="absolute left-full top-1/2 hidden -translate-y-1/2 items-center gap-5 pl-5 sm:flex">
-              <span className="h-px w-5 border-t border-dashed border-white/20" />
-              <Dot />
-              <Chip>font-Instrument Serif</Chip>
+            <div>
+              <p className="v-eyebrow !text-[11px]">Recently</p>
+              <ul className="mt-3">
+                {recent.map((r) => (
+                  <li
+                    key={r.co}
+                    className="grid grid-cols-[1fr_auto] items-center gap-3 py-3 shadow-[inset_0_-1px_0_rgba(255,255,255,0.075)] last:shadow-none"
+                  >
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2 text-[14.5px] font-medium text-ink">
+                        {r.co}
+                        {r.live && <span className="size-1.5 rounded-full bg-live shadow-[0_0_8px_1px_rgba(61,220,132,0.6)]" />}
+                      </span>
+                      <span className="mt-0.5 block text-[12.5px] text-muted">{r.role}</span>
+                    </span>
+                    <span className="font-mono text-[11.5px] text-fg2">{r.when}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </div>
-      </Reveal>
-
-      {/* byline pill with the 32px spacing annotation */}
-      <Reveal once delay={200}>
-        <div className="relative mt-[18px] flex flex-col items-center">
-          <div className="flex items-center gap-[6px] rounded-full bg-white/[0.05] py-[3px] pl-[5px] pr-[12px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-            <span className="flex size-5 items-center justify-center rounded-full bg-white">
-              <img src={jakubLogo} alt="" className="size-4" />
-            </span>
-            <span className="whitespace-nowrap font-mono text-[14px] italic leading-[22px] tracking-[-0.27px] text-muted">by Amirhossein Jahangir</span>
-          </div>
-          <div className="relative flex h-8 items-center">
-            <span className="h-8 w-8 border-l border-r border-[#fb64b6]/70 bg-[rgba(246,51,154,0.12)]" />
-            <span className="absolute left-full ml-2 whitespace-nowrap font-mono text-xs italic text-[#f472b6]">32 px</span>
-          </div>
-        </div>
-      </Reveal>
-
-      {/* CTAs with the "Call To Action" annotation */}
-      <Reveal once delay={320}>
-        <div className="relative flex items-center gap-2">
-          <a href="https://calendly.com/apply-jahan/30min" target="_blank" rel="noreferrer" className="v-btn">
-            Book a call with me
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3.5 8h9m0 0L8.75 4.25M12.5 8l-3.75 3.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
-          <a href="/works" className="v-btn-ghost">
-            See my work
-          </a>
-          <div className="absolute left-full top-1/2 hidden -translate-y-1/2 items-center gap-2 pl-2 sm:flex">
-            <span className="h-px w-4 border-t border-dashed border-white/20" />
-            <Dot />
-            <Chip>Call To Action</Chip>
-          </div>
-        </div>
-      </Reveal>
-    </div>
+        </Reveal>
+      </div>
+    </section>
   )
 }

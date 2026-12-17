@@ -171,33 +171,51 @@ function useIgnite(footerRef, wordRef, artRef, skyRef) {
   }, [footerRef, wordRef, artRef, skyRef])
 }
 
-const linkCls = 'text-[14px] text-fg2 transition-colors duration-300 hover:text-white'
+const socials = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jahan-amir/', external: true },
+  { label: 'GitHub', href: 'https://github.com/Its-jahan', external: true },
+  { label: 'Book a call', href: 'https://calendly.com/apply-jahan/30min', external: true },
+  { label: 'Download my CV', href: '/amirhossein-jahangir-cv.pdf', download: 'Amirhossein-Jahangir-CV.pdf' },
+]
 
 const columns = [
   {
-    title: 'Site',
+    title: 'Home',
     links: [
-      { label: 'Work', href: '/works' },
+      { label: 'Selected work', href: '/#work' },
+      { label: 'The details', href: '/#details' },
+      { label: 'Process', href: '/#process' },
+    ],
+  },
+  {
+    title: 'About',
+    links: [
       { label: 'Capabilities', href: '/#services' },
-      { label: 'About', href: '/#bio' },
+      { label: 'Experience', href: '/#experience' },
       { label: 'FAQ', href: '/#faq' },
     ],
   },
   {
-    title: 'Elsewhere',
+    title: 'Work',
     links: [
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jahan-amir/', external: true },
-      { label: 'GitHub', href: 'https://github.com/Its-jahan', external: true },
+      { label: 'All works', href: '/works' },
+      { label: 'Web2get', href: '/works/web2get' },
+      { label: 'Opo finance', href: '/works/opo-finance' },
     ],
   },
   {
     title: 'Contact',
     links: [
+      { label: 'Email', href: '/#contact' },
       { label: 'Book a call', href: 'https://calendly.com/apply-jahan/30min', external: true },
-      { label: 'Download my CV', href: '/amirhossein-jahangir-cv.pdf', download: 'Amirhossein-Jahangir-CV.pdf' },
     ],
   },
 ]
+
+const ext = (l) => ({
+  ...(l.external ? { target: '_blank', rel: 'noreferrer' } : {}),
+  ...(l.download ? { download: l.download } : {}),
+})
 
 export default function Footer() {
   const footerRef = useRef(null)
@@ -207,7 +225,7 @@ export default function Footer() {
   useIgnite(footerRef, wordRef, artRef, skyRef)
 
   return (
-    <footer ref={footerRef} className="relative overflow-hidden bg-black pt-[150px]">
+    <footer ref={footerRef} className="relative overflow-hidden bg-black">
       {/* the light that falls onto the wordmark */}
       <div ref={skyRef} className="ig-s" aria-hidden="true">
         <b className="ig-halo" />
@@ -221,80 +239,96 @@ export default function Footer() {
         ))}
       </div>
 
-      <div className="relative z-[2] mx-auto w-full max-w-[1120px] px-5 sm:px-8">
-        <div className="grid items-end gap-10 md:grid-cols-[1.5fr_1fr] md:gap-14">
-          <Reveal exit={false}>
+      <div className="v-frame">
+        <div className="v-sec !pb-10 text-center">
+          <Reveal>
             <span className="v-eyebrow">
               <span className="size-1.5 rounded-full bg-live shadow-[0_0_8px_1px_rgba(61,220,132,0.6)]" />
               Ready when you are
             </span>
-            <h2 className="mt-6 font-condensed text-[clamp(52px,8.4vw,92px)] font-medium uppercase leading-[0.9] tracking-[-0.03em] text-white">
-              Let's design
+            <h2 className="mx-auto mt-6 font-condensed text-[clamp(52px,8.4vw,104px)] font-medium uppercase leading-[0.88] tracking-[-0.03em] text-white">
+              Let&rsquo;s design
               <br />
-              <span className="text-subtle">what's next.</span>
+              <span className="text-subtle">what&rsquo;s next.</span>
             </h2>
-          </Reveal>
-          <Reveal delay={120} exit={false}>
-            <p className="v-lede max-w-[360px]">
+            <p className="v-lede mx-auto mt-6 max-w-[420px]">
               Product design, UI/UX and design systems with an AI-first workflow — remote, from Yerevan, Armenia.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <a href="https://calendly.com/apply-jahan/30min" target="_blank" rel="noreferrer" className="v-btn">
-                Book a call with me
-              </a>
-              <a href="/works" className="v-btn-ghost">
-                See my work
-              </a>
-            </div>
+            <a href="https://calendly.com/apply-jahan/30min" target="_blank" rel="noreferrer" className="v-btn mt-7">
+              Book a call with me
+            </a>
           </Reveal>
         </div>
 
-        <Reveal exit={false}>
-          <nav
-            aria-label="Footer"
-            className="mt-20 grid grid-cols-2 gap-x-6 gap-y-10 py-10 shadow-[inset_0_1px_0_rgba(255,255,255,0.075)] sm:grid-cols-3"
-          >
-            {columns.map((col) => (
-              <div key={col.title} className="flex flex-col gap-3.5">
-                <p className="v-eyebrow !text-[11px]">{col.title}</p>
-                {col.links.map((l) => (
-                  <a
-                    key={l.label}
-                    href={l.href}
-                    className={linkCls}
-                    {...(l.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                    {...(l.download ? { download: l.download } : {})}
-                  >
-                    {l.label}
-                  </a>
-                ))}
-              </div>
-            ))}
-          </nav>
-        </Reveal>
-
-        <div className="flex items-center justify-between gap-4 py-5 text-[12px] text-subtle shadow-[inset_0_1px_0_rgba(255,255,255,0.075)]">
-          <span>© {new Date().getFullYear()} Amirhossein Jahangir</span>
-          <img src={signature} alt="Jahan" className="h-9 w-auto opacity-60 invert" />
-          <span className="font-mono">v2.0</span>
-        </div>
-      </div>
-
-      {/* the wordmark: dim until the light reaches it */}
-      <div className="relative mt-4 flex justify-center" aria-hidden="true">
-        <div ref={wordRef} className="ig-word relative select-none">
-          <span className="ig-dim">{WORD}</span>
-          <div ref={artRef} className="ig-art">
-            <i className="ig-a">
-              <span className="ig-text">{WORD}</span>
-              <span className="ig-text ig-fog">{WORD}</span>
-            </i>
-            <i className="ig-g">
-              <span className="ig-text ig-text--glow">{WORD}</span>
-            </i>
-            <i className="ig-l" />
-            <i className="ig-r" />
+        {/* the wordmark: dim until the light reaches it */}
+        <div className="relative z-[2] flex justify-center" aria-hidden="true">
+          <div ref={wordRef} className="ig-word relative select-none">
+            <span className="ig-dim">{WORD}</span>
+            <div ref={artRef} className="ig-art">
+              <i className="ig-a">
+                <span className="ig-text">{WORD}</span>
+                <span className="ig-text ig-fog">{WORD}</span>
+              </i>
+              <i className="ig-g">
+                <span className="ig-text ig-text--glow">{WORD}</span>
+              </i>
+              <i className="ig-l" />
+              <i className="ig-r" />
+            </div>
           </div>
+        </div>
+
+        <div className="relative z-[3] -mt-[clamp(18px,3vw,44px)] grid grid-cols-2 bg-black/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[2px] lg:grid-cols-4">
+          {socials.map((l, i) => (
+            <a
+              key={l.label}
+              href={l.href}
+              {...ext(l)}
+              className={`group flex items-center justify-between border-white/[0.07] px-[clamp(20px,3vw,28px)] py-4 text-[14px] font-medium text-fg2 transition-colors hover:bg-white/[0.03] hover:text-white ${
+                i % 2 === 0 ? 'border-r' : ''
+              } ${i < 2 ? 'border-b lg:border-b-0' : ''} ${i === 1 ? 'lg:border-r' : ''}`}
+            >
+              {l.label}
+              <span className="transition-transform duration-500 group-hover:-rotate-45">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 8h10m0 0L8.5 3.5M13 8l-4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </a>
+          ))}
+        </div>
+
+        <nav
+          aria-label="Footer"
+          className="grid grid-cols-2 gap-x-6 gap-y-10 px-[clamp(20px,3vw,28px)] py-12 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] lg:grid-cols-4"
+        >
+          {columns.map((col) => (
+            <div key={col.title} className="flex flex-col gap-3.5">
+              <p className="v-eyebrow !text-[11px]">{col.title}</p>
+              {col.links.map((l) => (
+                <a key={l.label} href={l.href} {...ext(l)} className="text-[14px] text-fg2 transition-colors duration-300 hover:text-white">
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 px-[clamp(20px,3vw,28px)] py-5 text-[12px] text-subtle shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]">
+          <span className="flex items-center gap-4">
+            <img src={signature} alt="Jahan" className="h-8 w-auto opacity-60 invert" />
+            <span>© {new Date().getFullYear()} Amirhossein Jahangir</span>
+          </span>
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault()
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+            className="v-btn-ghost v-btn-ghost--sm !h-[30px] !text-[12px]"
+          >
+            Back to top ↑
+          </a>
         </div>
       </div>
     </footer>
