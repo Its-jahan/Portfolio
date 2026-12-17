@@ -14,7 +14,7 @@ const services = [
   },
   {
     title: 'AI-First Workflow',
-    body: 'Research and AI-assisted prototyping with Claude, n8n/Make and Midjourney.',
+    body: 'Research and AI-assisted prototyping with Claude, ChatGPT, Higgsfield, Cursor and Figma.',
     isAi: true,
   },
   {

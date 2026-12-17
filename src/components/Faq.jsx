@@ -14,11 +14,11 @@ const faqs = [
   },
   {
     q: 'What tools do you design with?',
-    a: 'Figma for product and UI design, After Effects for motion, and an AI-first workflow with Claude, n8n/Make and Midjourney for prototyping. I\'m also front-end literate in React, HTML, CSS and JavaScript.',
+    a: 'Figma for product and UI design, After Effects for motion, and an AI-first workflow with Claude, ChatGPT, Higgsfield and Cursor for prototyping. I\'m also front-end literate in React, HTML, CSS and JavaScript.',
   },
   {
     q: 'How much experience do you have?',
-    a: 'I\'ve been designing since 2020 — freelance, plus remote roles at Ace Agency, Creator Core, Qclay, micro1 and Blazing Boost. I\'m also the founder of GerdoAI.',
+    a: 'I\'ve been designing since 2020 — freelance, plus remote roles at Ace Agency, Creator Core, Qclay, micro1 and Blazing Boost.',
   },
 ]
 

@@ -35,7 +35,7 @@ export default function Experience() {
                 Six years,<em>all remote.</em>
               </h2>
               <p className="v-lede mt-6 max-w-[360px]">
-                Freelance since 2020, alongside roles at studios and startups — and now building GerdoAI. Based in
+                Freelance since 2020, alongside roles at studios and startups. Based in
                 Yerevan, Armenia.
               </p>
               <a

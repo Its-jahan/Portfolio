@@ -3,6 +3,7 @@ import waxSeal from '../assets/Stamped.svg'
 import { StatueGlitch } from './Bio'
 import { reducedMotion } from './motion'
 import { Arrow } from './v2/Section'
+import { useDotField } from './v2/useDotField'
 
 const FALL = 900
 const EMBERS = 10
@@ -161,7 +162,7 @@ function useParallax(sectionRef) {
 
 function Float({ depth, delay, lit, className = '', children }) {
   return (
-    <div data-depth={depth} className={`absolute z-[4] ${className}`}>
+    <div data-depth={depth} data-quiet className={`absolute z-[4] ${className}`}>
       <div
         className="v-panel v-light !rounded-[18px] bg-[rgba(14,14,19,0.78)] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_24px_50px_-24px_rgba(0,0,0,0.95)] backdrop-blur-[16px]"
         style={{
@@ -181,19 +182,19 @@ export default function Hero() {
   const sectionRef = useRef(null)
   const skyRef = useRef(null)
   const targetRef = useRef(null)
+  const dotsRef = useRef(null)
   const [lit, setLit] = useState(false)
   const time = useYerevanTime()
   useStageIgnite(sectionRef, skyRef, targetRef, setLit)
   useParallax(sectionRef)
+  useDotField(sectionRef, dotsRef, targetRef, lit)
 
   return (
     <section ref={sectionRef} className="v-hero relative overflow-hidden" data-lit={lit ? '1' : '0'}>
-      {/* backdrop: a bloom from above, the spotlight, the grid floor */}
+      {/* backdrop: a bloom from above, the spotlight, the dot field */}
       <div aria-hidden="true" className="v-hero__bloom" />
       <div aria-hidden="true" className="v-hero__beam" />
-      <div aria-hidden="true" className="v-hero__floor">
-        <i />
-      </div>
+      <canvas ref={dotsRef} aria-hidden="true" className="v-hero__dots" />
 
       {/* the falling light */}
       <div ref={skyRef} className="ig-s !z-[3]" aria-hidden="true">
@@ -209,15 +210,7 @@ export default function Hero() {
       </div>
 
       <div className="relative z-[5] flex flex-col items-center px-5 pt-[clamp(28px,3.4vw,44px)] text-center">
-        <a href="#experience" className="v-hero__in group v-beam inline-flex items-center gap-2.5 rounded-full bg-white/[0.05] py-1.5 pl-2 pr-3.5 text-[13px] text-fg2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-[14px] transition-colors hover:text-white" style={{ '--d': '0ms' }}>
-          <span className="rounded-full bg-vio/25 px-2 py-0.5 text-[11px] font-medium text-vio-l">Now</span>
-          Founder at GerdoAI
-          <span className="transition-transform duration-500 group-hover:translate-x-0.5">
-            <Arrow size={12} />
-          </span>
-        </a>
-
-        <h1 className="v-hero__in v-hero-title mt-6 max-w-[1000px] !text-[clamp(44px,6.5vw,92px)]" style={{ '--d': '90ms' }}>
+        <h1 className="v-hero__in v-hero-title mt-2 max-w-[1000px] !text-[clamp(44px,6.5vw,92px)]" style={{ '--d': '90ms' }}>
           Complex systems,
           <br />
           made{' '}
@@ -225,12 +218,12 @@ export default function Hero() {
           <span className="v-grad">intelligent.</span>
         </h1>
 
-        <p className="v-hero__in mt-5 max-w-[560px] text-[clamp(16px,1.5vw,18px)] leading-[1.6] text-fg2" style={{ '--d': '180ms' }}>
+        <p data-quiet className="v-hero__in mt-5 max-w-[560px] text-[clamp(16px,1.5vw,18px)] leading-[1.6] text-fg2" style={{ '--d': '180ms' }}>
           I&rsquo;m Amirhossein Jahangir — a product designer working across UI/UX and design systems with an AI-first
           workflow. Designing since 2020.
         </p>
 
-        <div className="v-hero__in mt-7 flex flex-wrap justify-center gap-2.5" style={{ '--d': '260ms' }}>
+        <div data-quiet className="v-hero__in mt-7 flex flex-wrap justify-center gap-2.5" style={{ '--d': '260ms' }}>
           <a href="https://calendly.com/apply-jahan/30min" target="_blank" rel="noreferrer" className="v-btn">
             Book a call with me
             <Arrow />
@@ -246,7 +239,7 @@ export default function Hero() {
         <div aria-hidden="true" className="v-hero__pool" />
         <div data-depth="-4" className="absolute inset-x-0 bottom-0 z-[2] flex justify-center">
           <div ref={targetRef} className="v-hero__bust origin-bottom">
-            <StatueGlitch />
+            <StatueGlitch decor={false} />
           </div>
         </div>
 
@@ -276,8 +269,8 @@ export default function Hero() {
 
         <Float depth={22} delay={120} lit={lit} className="bottom-[12%] left-[1%] hidden lg:block">
           <p className="text-left text-[11px] font-medium uppercase tracking-[0.08em] text-muted">AI-first workflow</p>
-          <div className="mt-2.5 flex gap-1.5">
-            {['Claude', 'n8n', 'Midjourney'].map((t) => (
+          <div className="mt-2.5 flex max-w-[236px] flex-wrap gap-1.5">
+            {['Claude', 'ChatGPT', 'Higgsfield', 'Cursor', 'Figma'].map((t) => (
               <span key={t} className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[12px] text-fg2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)]">
                 {t}
               </span>

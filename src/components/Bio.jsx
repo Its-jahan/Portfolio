@@ -11,7 +11,6 @@ export const timeline = [
     dates: 'Aug → Dec 2026',
     note: 'Product and visual design across gaming and SEO pages, plus banners.',
   },
-  { role: 'Founder', company: 'GerdoAI', dates: 'Sep 2025 → Now' },
   {
     role: 'UI Designer & Motion Designer',
     company: 'micro1',
@@ -24,7 +23,7 @@ export const timeline = [
   { role: 'Freelance UI/UX Designer', company: 'Self-employed', dates: 'Apr 2020 → Now' },
 ]
 
-export function StatueGlitch() {
+export function StatueGlitch({ decor = true }) {
   const ref = useRef(null)
   const [glitching, setGlitching] = useState(false)
   const [glitchType, setGlitchType] = useState(-1)
@@ -74,14 +73,18 @@ export function StatueGlitch() {
     <div
       ref={ref}
       className={`statue-glitch glitch-type-${glitchType} ${glitching ? 'is-glitching' : ''}`}
-      aria-label="A marble bust of Amirhossein Jahangir with a brief neon glitch treatment"
+      aria-label={`A marble bust of Amirhossein Jahangir with a brief ${decor ? 'neon ' : ''}glitch treatment`}
       role="img"
     >
-      <div className="statue-glitch__neon" aria-hidden="true">
-        <span className="statue-glitch__arrow statue-glitch__arrow--left">↢</span>
-        <span className="statue-glitch__arrow statue-glitch__arrow--right">↣</span>
-      </div>
-      <span className="statue-glitch__crown" aria-hidden="true">♛</span>
+      {decor && (
+        <>
+          <div className="statue-glitch__neon" aria-hidden="true">
+            <span className="statue-glitch__arrow statue-glitch__arrow--left">↢</span>
+            <span className="statue-glitch__arrow statue-glitch__arrow--right">↣</span>
+          </div>
+          <span className="statue-glitch__crown" aria-hidden="true">♛</span>
+        </>
+      )}
 
       <img src={bust} alt="" className="statue-glitch__image statue-glitch__image--base" />
       <img src={bust} alt="" className="statue-glitch__image statue-glitch__image--cyan" />
