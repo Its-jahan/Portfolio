@@ -8,18 +8,18 @@ import { Reveal } from './motion'
 const services = [
   {
     image: productDesign,
-    title: 'Fintech & Automation Design',
-    body: 'Designing intuitive dashboards, onboarding, and automation flows for complex fintech platforms.',
+    title: 'UI/UX & Design Systems',
+    body: 'End-to-end product design for web products and dashboards, built on consistent, reusable components.',
   },
   {
-    title: 'AI-Augmented Workflow',
-    body: 'Leveraging AI tools to reason through logic, build prototypes, and ship products faster.',
+    title: 'AI-First Workflow',
+    body: 'Research and AI-assisted prototyping with Claude, n8n/Make and Midjourney.',
     isAi: true,
   },
   {
     image: motion,
     title: 'Motion & Prototyping',
-    body: 'Building interaction-accurate prototypes so engineering never has to guess timing or states.',
+    body: 'Motion graphics in After Effects and interaction-accurate prototypes for every state.',
   },
   {
     image: accessibility,

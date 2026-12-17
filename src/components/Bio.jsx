@@ -3,11 +3,25 @@ import waxSealBadge from '../assets/Stamped.svg'
 import { useEffect, useRef, useState } from 'react'
 import { Reveal, reducedMotion } from './motion'
 
+// Reverse-chronological by start date. Every role is remote.
 const timeline = [
-  { role: 'Freelance Practice', company: 'Free like a bird', dates: '2020 → Now' },
-  { role: 'Design Lead', company: 'Ace agency', dates: '2022 → 2025' },
-  { role: 'Designer', company: 'CreatorCore', dates: '2023 → 2026' },
-  { role: 'Product Designer', company: 'micro1', dates: '2024 → 2026' },
+  {
+    role: 'UI/UX Designer',
+    company: 'Blazing Boost',
+    dates: 'Aug → Dec 2026',
+    note: 'Product and visual design across gaming and SEO pages, plus banners.',
+  },
+  { role: 'Founder', company: 'GerdoAI', dates: 'Sep 2025 → Now' },
+  {
+    role: 'UI Designer & Motion Designer',
+    company: 'micro1',
+    dates: 'May → Dec 2024',
+    note: 'UI across the product, dashboard design and prototyping, and motion graphics for marketing.',
+  },
+  { role: 'Product Designer', company: 'Creator Core', dates: '2023 → 2026' },
+  { role: 'Product Designer', company: 'Qclay · Contract', dates: '2023 → 2025' },
+  { role: 'Design Lead', company: 'Ace Agency · Freelance', dates: '2022 → 2025' },
+  { role: 'Freelance UI/UX Designer', company: 'Self-employed', dates: 'Apr 2020 → Now' },
 ]
 
 function StatueGlitch() {
@@ -110,20 +124,26 @@ export default function Bio() {
         </div></Reveal>
 
         <p className="mt-[39px] max-w-[470px] text-center text-[20px] leading-[30px] tracking-[-0.4px] text-black">
-          Been designing AI-native fintech and automation products since 2020 — always on a
-          mission to make complex systems feel quietly intelligent.
+          Product designer working across UI/UX and design systems with an AI-first workflow. Designing since
+          2020 — always on a mission to make complex systems feel quietly intelligent.
+        </p>
+        <p className="mt-3 text-center text-[13px] leading-[18px] tracking-[-0.1px] text-black/45">
+          Based in Yerevan, Armenia · Working remotely
         </p>
       </div>
 
       <Reveal className="flex w-full justify-center"><ul className="mt-[37px] flex w-full max-w-[537px] flex-col">
         {timeline.map((row) => (
           <li
-            key={row.role}
-            className="grid grid-cols-3 items-center gap-8 border-b border-black/10 py-3 text-xs leading-[18px]"
+            key={`${row.company}-${row.dates}`}
+            className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_104px] items-center gap-x-4 gap-y-1 border-b border-black/10 py-3 text-xs leading-[18px] sm:gap-x-8"
           >
             <span className="text-left text-black">{row.role}</span>
             <span className="text-left text-black/50">{row.company}</span>
-            <span className="text-right text-black">{row.dates}</span>
+            <span className="whitespace-nowrap text-right text-black">{row.dates}</span>
+            {row.note && (
+              <span className="col-span-3 text-left text-[11px] leading-[16px] text-black/45">{row.note}</span>
+            )}
           </li>
         ))}
       </ul></Reveal>

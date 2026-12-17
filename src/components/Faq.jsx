@@ -5,19 +5,19 @@ import { Reveal, EASE } from './motion'
 const faqs = [
   {
     q: 'Do you take on freelance projects?',
-    a: 'Yes — I work with a small number of clients at a time, mostly fintech and automation products. Book a call and I\'ll tell you honestly if there\'s a fit.',
+    a: 'Yes — I\'ve run a freelance UI/UX practice since 2020 and work remotely from Yerevan, Armenia. Book a call and I\'ll tell you honestly if there\'s a fit.',
   },
   {
     q: 'What does your process look like?',
-    a: 'Discovery first, then flows, then high-fidelity screens with a working prototype. You\'ll see progress every few days, not just once at the end.',
+    a: 'Research and discovery first, then flows, then high-fidelity screens with a working prototype. You\'ll see progress every few days, not just once at the end.',
   },
   {
     q: 'What tools do you design with?',
-    a: 'Figma for everything static, After Effects for motion, and Claude, Codex and Gemini to reason through complex product logic and prototype faster.',
+    a: 'Figma for product and UI design, After Effects for motion, and an AI-first workflow with Claude, n8n/Make and Midjourney for prototyping. I\'m also front-end literate in React, HTML, CSS and JavaScript.',
   },
   {
     q: 'How much experience do you have?',
-    a: 'About a decade shipping fintech and automation platforms — from design-lead roles at agencies to running my own practice today.',
+    a: 'I\'ve been designing since 2020 — freelance, plus remote roles at Ace Agency, Creator Core, Qclay, micro1 and Blazing Boost. I\'m also the founder of GerdoAI.',
   },
 ]
 
