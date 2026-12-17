@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SLIDES, CARD_W, CARD_H } from '../WorkIntro'
+import { CARDS as SLIDES, CARD_W, CARD_H } from './DetailCards'
 import { Section, SectionHead } from './Section'
 import { Reveal, EASE } from '../motion'
 
@@ -116,8 +116,8 @@ export default function Details() {
             </div>
           }
         >
-          It&rsquo;s rarely one thing &mdash; it&rsquo;s a lot of small things that add up. Play with each card: they
-          are the details I sweat over.
+          It&rsquo;s rarely one thing &mdash; it&rsquo;s a lot of small things that add up. Each card is one of them:
+          watch it flip from before to after, or switch it yourself.
         </SectionHead>
       </div>
 
