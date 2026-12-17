@@ -530,24 +530,23 @@ export default function ProjectsShowcase() {
     <section ref={wrapRef} className="relative w-full" style={{ height: '250vh' }}>
       <div className="sticky top-0 h-screen w-full overflow-hidden">
         {/* heading pinned above the device */}
-        <div className="absolute left-1/2 top-[72px] z-10 flex w-full max-w-[560px] -translate-x-1/2 flex-col items-center px-6 text-center sm:px-5">
-          <span className="v-eyebrow hidden sm:inline-flex">Selected work</span>
-          <h2 className="v-h2 mt-3 !text-[clamp(28px,3.3vw,44px)] md:whitespace-nowrap">
-            Some of my most <em className="!inline">recent projects.</em>
+        <div className="absolute left-1/2 top-[88px] z-10 flex w-full max-w-[445px] -translate-x-1/2 flex-col items-center px-6 text-center sm:px-5">
+          <h2 className="font-display text-[27px] font-medium leading-[34px] tracking-[-0.2297px] text-[#202020] sm:text-[32px] sm:leading-[40px] md:whitespace-nowrap">
+            Some of my most recent projects
           </h2>
-          <p className="mt-3 max-w-[400px] text-[15px] leading-[1.4] text-muted">
+          <p className="mt-4 max-w-[365px] text-[15px] font-normal leading-[18px] text-[#404040]">
             Across phones, desktops, browsers, clouds, and every surface where work actually happens.
           </p>
-          <a href="/works" className="v-btn-ghost v-btn-ghost--sm mt-4">
+          <a
+            href="/works"
+            className="mt-4 inline-flex h-[38px] items-center justify-center rounded-full bg-black px-4 font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.4),0_25px_25px_-3.75px_rgba(0,0,0,0.11)]"
+          >
             View all my works
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3.5 8h9m0 0L8.75 4.25M12.5 8l-3.75 3.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
           </a>
         </div>
 
         <div className="absolute left-1/2" style={{ top: `${DEVICE_TOP}px`, ...deviceStyle }}>
-          <div ref={screenRef} className="relative overflow-hidden rounded-[24px] border-[5px] border-[#141418] shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_50px_140px_-50px_rgba(255,255,255,0.248)]" style={{ height: naturalH }}>
+          <div ref={screenRef} className="relative overflow-hidden rounded-[24px] border-[5px] border-black" style={{ height: naturalH }}>
             <img
               src={mockupScreen}
               alt=""
@@ -575,8 +574,8 @@ export default function ProjectsShowcase() {
                 aria-live="polite"
                 aria-label={`${count} of ${WORKS.length} works`}
               >
-                <span className="font-sans text-[16px] font-bold leading-none text-white">{count}</span>
-                <span className="font-sans text-[11px] font-bold leading-none text-white/50">/{WORKS.length}</span>
+                <span className="font-satoshi text-[16px] font-bold leading-none text-white">{count}</span>
+                <span className="font-satoshi text-[11px] font-bold leading-none text-white/50">/{WORKS.length}</span>
               </span>
             </div>
 

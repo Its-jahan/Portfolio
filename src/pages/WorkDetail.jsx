@@ -28,13 +28,13 @@ function SmartFrame({ src, alt, priority, onClick }) {
       />
       {aspect === 'mobile' && (
         <div className="flex w-full justify-center">
-          <div className="w-full max-w-[320px] overflow-hidden rounded-[24px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_30px_70px_-30px_rgba(0,0,0,0.9)]">
+          <div className="w-full max-w-[320px] overflow-hidden rounded-[24px] border border-black/[0.06] shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_24px_60px_-24px_rgba(0,0,0,0.14)]">
             <img src={src} alt={alt} className="block w-full cursor-zoom-in" onClick={() => onClick?.(src)} />
           </div>
         </div>
       )}
       {aspect === 'desktop' && (
-        <div className="overflow-hidden rounded-[16px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_30px_70px_-30px_rgba(0,0,0,0.9)]">
+        <div className="overflow-hidden rounded-[16px] border border-black/[0.06] shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_24px_60px_-24px_rgba(0,0,0,0.14)]">
           <img src={src} alt={alt} className="block w-full cursor-zoom-in" onClick={() => onClick?.(src)} />
         </div>
       )}
@@ -64,7 +64,7 @@ function MobileGallery({ project, onImageClick }) {
     <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-4">
       {project.pages.map((src, i) => (
         <div key={src}>
-          <div className="overflow-hidden rounded-[24px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_20px_50px_-24px_rgba(0,0,0,0.9)]">
+          <div className="overflow-hidden rounded-[24px] border border-black/[0.06] shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_16px_40px_-16px_rgba(0,0,0,0.12)]">
             <img
               src={encodeURI(MEDIA + src)}
               alt={`${project.title} — screen ${i + 1}`}
@@ -83,7 +83,7 @@ function LandingGallery({ project }) {
   return (
     <div className="flex flex-col gap-10">
       {project.pages.map((src, i) => (
-        <div key={src} className="overflow-hidden rounded-[16px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_30px_70px_-30px_rgba(0,0,0,0.9)]">
+        <div key={src} className="overflow-hidden rounded-[16px] border border-black/[0.06] shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_24px_60px_-24px_rgba(0,0,0,0.14)]">
           <img
             src={encodeURI(MEDIA + src)}
             alt={`${project.title} — page ${i + 1}`}
@@ -103,7 +103,7 @@ function VideoGallery({ project }) {
   return (
     <div className="flex flex-col gap-10">
       {videoSrc && (
-        <div className="overflow-hidden rounded-[16px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_30px_70px_-30px_rgba(0,0,0,0.9)]">
+        <div className="overflow-hidden rounded-[16px] border border-black/[0.06] shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_24px_60px_-24px_rgba(0,0,0,0.14)]">
           <video
             src={encodeURI(MEDIA + videoSrc)}
             muted
@@ -117,7 +117,7 @@ function VideoGallery({ project }) {
         </div>
       )}
       {images.map((src, i) => (
-        <div key={src} className="overflow-hidden rounded-[16px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_30px_70px_-30px_rgba(0,0,0,0.9)]">
+        <div key={src} className="overflow-hidden rounded-[16px] border border-black/[0.06] shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_24px_60px_-24px_rgba(0,0,0,0.14)]">
           <img
             src={encodeURI(MEDIA + src)}
             alt={`${project.title} — asset ${i + 1}`}
@@ -134,7 +134,7 @@ function MasonryGallery({ project, onImageClick }) {
   return (
     <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
       {project.pages.map((src, i) => (
-        <div key={src} className="mb-6 break-inside-avoid overflow-hidden rounded-[14px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_20px_50px_-24px_rgba(0,0,0,0.9)]">
+        <div key={src} className="mb-6 break-inside-avoid overflow-hidden rounded-[14px] border border-black/[0.06] shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_16px_40px_-16px_rgba(0,0,0,0.12)]">
           <img
             src={encodeURI(MEDIA + src)}
             alt={`${project.title} — concept ${i + 1}`}
@@ -161,7 +161,7 @@ function CaseStudy({ cs }) {
     <section className="mx-auto mt-4 mb-24 w-full max-w-[680px]">
       {cs.role && (
         <Reveal once>
-          <p className="mb-12 text-center font-mono text-[12.5px] text-muted">{cs.role}</p>
+          <p className="mb-12 text-center font-mono text-[13px] italic text-[#8d8d8d]">{cs.role}</p>
         </Reveal>
       )}
 
@@ -169,8 +169,8 @@ function CaseStudy({ cs }) {
         {blocks.map(([label, body]) => (
           <Reveal once key={label}>
             <div>
-              <h3 className="mb-3 v-eyebrow !text-[11px]">{label}</h3>
-              <p className="text-[18px] leading-[1.6] tracking-[-0.01em] text-fg2">{body}</p>
+              <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.08em] text-[#a0a0a0]">{label}</h3>
+              <p className="text-[18px] leading-[29px] tracking-[-0.2px] text-[#2a2a2a]">{body}</p>
             </div>
           </Reveal>
         ))}
@@ -178,14 +178,14 @@ function CaseStudy({ cs }) {
         {cs.approach?.length > 0 && (
           <Reveal once>
             <div>
-              <h3 className="mb-4 v-eyebrow !text-[11px]">Approach</h3>
+              <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[#a0a0a0]">Approach</h3>
               <ol className="flex flex-col gap-4">
                 {cs.approach.map((step, i) => (
                   <li key={i} className="flex gap-4">
-                    <span className="mt-[4px] font-mono text-[12.5px] text-vio-l">
+                    <span className="mt-[4px] font-mono text-[13px] text-[#c4c4c4]">
                       {String(i + 1).padStart(2, '0')}
                     </span>
-                    <p className="text-[17px] leading-[1.6] tracking-[-0.01em] text-fg2">{step}</p>
+                    <p className="text-[17px] leading-[27px] tracking-[-0.2px] text-[#3a3a3a]">{step}</p>
                   </li>
                 ))}
               </ol>
@@ -195,9 +195,9 @@ function CaseStudy({ cs }) {
 
         {cs.outcome && (
           <Reveal once>
-            <div className="v-panel v-light v-beam !rounded-[20px] px-7 py-6">
-              <h3 className="mb-3 v-eyebrow !text-[11px]">Outcome</h3>
-              <p className="text-[18px] leading-[1.6] tracking-[-0.01em] text-ink">{cs.outcome}</p>
+            <div className="rounded-[18px] bg-[#f6f6f6] px-7 py-6">
+              <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.08em] text-[#a0a0a0]">Outcome</h3>
+              <p className="text-[18px] leading-[29px] tracking-[-0.2px] text-[#202020]">{cs.outcome}</p>
             </div>
           </Reveal>
         )}
@@ -221,14 +221,14 @@ export default function WorkDetail() {
 
   if (!project) {
     return (
-      <div className="relative min-h-screen overflow-x-clip">
+      <div className="relative min-h-screen overflow-x-clip bg-white">
         <Navigation />
         <main className="mx-auto flex min-h-[60vh] max-w-[960px] flex-col items-center justify-center px-5 text-center">
-          <h1 className="font-display text-[32px] font-medium text-white">Project not found</h1>
-          <p className="mt-3 text-[16px] text-muted">The project you're looking for doesn't exist.</p>
+          <h1 className="font-display text-[32px] font-medium text-[#202020]">Project not found</h1>
+          <p className="mt-3 text-[16px] text-[#6c6c6c]">The project you're looking for doesn't exist.</p>
           <a
             href="/works"
-            className="v-btn mt-6"
+            className="mt-6 inline-flex h-[38px] items-center justify-center rounded-full bg-black px-5 font-inter text-[14px] font-medium text-white"
           >
             ← Back to all works
           </a>
@@ -239,7 +239,7 @@ export default function WorkDetail() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-clip">
+    <div className="relative min-h-screen overflow-x-clip bg-white">
       <Navigation />
 
       <main className="relative mx-auto flex max-w-[1100px] flex-col px-5">
@@ -248,24 +248,24 @@ export default function WorkDetail() {
           <Reveal once duration={950}>
             <a
               href="/works"
-              className="mb-8 inline-flex items-center gap-1.5 font-inter text-[13px] font-medium text-muted transition-colors hover:text-white"
+              className="mb-8 inline-flex items-center gap-1.5 font-inter text-[13px] font-medium tracking-[-0.1px] text-[#8d8d8d] transition-colors hover:text-[#202020]"
             >
               ← Back to all works
             </a>
           </Reveal>
 
           <Reveal once delay={60} duration={950}>
-            <span className="font-mono text-[13px] text-subtle">{project.id}</span>
-            <h1 className="mt-2 font-display text-[clamp(36px,5vw,56px)] font-medium leading-[1.05] tracking-[-0.035em] text-white">
+            <span className="font-mono text-[14px] italic text-[#8d8d8d]">{project.id}</span>
+            <h1 className="mt-2 font-display text-[38px] font-medium leading-[46px] tracking-[-0.3px] text-[#18181a] sm:text-[48px] sm:leading-[56px]">
               {project.title}
             </h1>
           </Reveal>
 
           <Reveal once delay={120} duration={950}>
-            <span className="mt-4 inline-block w-fit rounded-full bg-white/[0.06] px-3 py-1 font-mono text-[12px] text-fg2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+            <span className="mt-4 inline-block w-fit rounded-full border border-[#e8e8e8] bg-white px-3 py-1 font-mono text-[13px] italic text-[#646464]">
               {project.tag}
             </span>
-            <p className="v-lede mt-5 max-w-[560px] !text-[17px]">
+            <p className="mt-5 max-w-[560px] text-[17px] leading-[26px] tracking-[-0.3px] text-[#6c6c6c]">
               {project.desc}
             </p>
           </Reveal>

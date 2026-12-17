@@ -8,7 +8,7 @@ import { clamp01, reducedMotion } from './motion'
 
 function BubbleIn({ children }) {
   return (
-    <div className="max-w-[85%] self-start rounded-2xl rounded-bl-md bg-[#1c1c22] px-3.5 py-2 text-[13px] leading-[18px] tracking-[-0.1px] text-fg2">
+    <div className="max-w-[85%] self-start rounded-2xl rounded-bl-md bg-[#f0f0f0] px-3.5 py-2 text-[13px] leading-[18px] tracking-[-0.1px] text-[#202020]">
       {children}
     </div>
   )
@@ -16,7 +16,7 @@ function BubbleIn({ children }) {
 
 function BubbleOut({ children }) {
   return (
-    <div className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-white px-3.5 py-2 text-[13px] leading-[18px] tracking-[-0.1px] text-black shadow-[0_8px_20px_-12px_rgba(255,255,255,0.405)]">
+    <div className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#2b7fff] px-3.5 py-2 text-[13px] leading-[18px] tracking-[-0.1px] text-white">
       {children}
     </div>
   )
@@ -24,11 +24,11 @@ function BubbleOut({ children }) {
 
 function FileChip({ name, note }) {
   return (
-    <div className="flex items-center gap-2 self-start rounded-xl bg-white/[0.04] px-3 py-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)]">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[rgba(255,255,255,0.072)] text-[13px]">📄</span>
+    <div className="flex items-center gap-2 self-start rounded-xl border border-[#e3f4e6] bg-[#f2faf3] px-3 py-2">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#dff1e2] text-[13px]">📄</span>
       <span className="flex flex-col">
-        <span className="text-[12px] font-medium leading-4 text-ink">{name}</span>
-        {note && <span className="text-[11px] leading-4 text-muted">{note}</span>}
+        <span className="text-[12px] font-medium leading-4 text-[#202020]">{name}</span>
+        {note && <span className="text-[11px] leading-4 text-[#8d8d8d]">{note}</span>}
       </span>
     </div>
   )
@@ -36,11 +36,11 @@ function FileChip({ name, note }) {
 
 function FileRow({ name, isNew }) {
   return (
-    <li className="flex items-center gap-2 border-b border-white/[0.06] py-[5px] last:border-b-0">
+    <li className="flex items-center gap-2 border-b border-[#f2f2f2] py-[5px] last:border-b-0">
       <span className="text-[12px]">🗂</span>
-      <span className="text-[12px] leading-4 text-fg2">{name}</span>
+      <span className="text-[12px] leading-4 text-[#404040]">{name}</span>
       {isNew && (
-        <span className="rounded bg-[rgba(255,255,255,0.072)] px-1 text-[9px] font-bold uppercase leading-[14px] tracking-wide text-vio-l">
+        <span className="rounded bg-[#e8f7ec] px-1 text-[9px] font-bold uppercase leading-[14px] tracking-wide text-[#2fae54]">
           new
         </span>
       )}
@@ -50,21 +50,21 @@ function FileRow({ name, isNew }) {
 
 function AudioBar({ label }) {
   return (
-    <div className="flex items-center gap-2 self-start rounded-full bg-[#1c1c22] py-1.5 pl-1.5 pr-3">
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-vio text-[9px] text-white">▶</span>
+    <div className="flex items-center gap-2 self-start rounded-full bg-[#f0f0f0] py-1.5 pl-1.5 pr-3">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2b7fff] text-[9px] text-white">▶</span>
       <span className="flex h-4 items-center gap-[2px]">
         {[6, 10, 14, 9, 12, 7, 13, 10, 6, 11, 8, 14, 9, 5].map((h, i) => (
-          <span key={i} className="w-[2px] rounded-full bg-white/30" style={{ height: `${h}px` }} />
+          <span key={i} className="w-[2px] rounded-full bg-[#b9b9b9]" style={{ height: `${h}px` }} />
         ))}
       </span>
-      <span className="text-[10px] text-muted">{label}</span>
+      <span className="text-[10px] text-[#8d8d8d]">{label}</span>
     </div>
   )
 }
 
 function Card({ children }) {
   return (
-    <div className="flex w-full flex-col gap-2.5 v-light rounded-[20px] bg-panel p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.075),0_24px_48px_-24px_rgba(0,0,0,0.9)]">
+    <div className="flex w-full flex-col gap-2.5 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_2px_4px_rgba(0,0,0,0.04),0_12px_24px_-12px_rgba(0,0,0,0.08)]">
       {children}
     </div>
   )
@@ -122,7 +122,7 @@ const COLUMNS = [
         <Card key="c3a">
           <BubbleIn>Can you help us organize the design files across projects? It's chaos.</BubbleIn>
           <BubbleOut>Organized the whole workspace — here's what changed.</BubbleOut>
-          <ul className="w-full rounded-xl bg-white/[0.03] px-3 py-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
+          <ul className="w-full rounded-xl border border-[#f0f0f0] bg-[#fcfcfc] px-3 py-1.5">
             <FileRow name="Brand guidelines" />
             <FileRow name="Tokens.json" isNew />
             <FileRow name="Fintech app — v3" isNew />

@@ -2,7 +2,7 @@ export default function ScrollEdgeBlur() {
   const edgeStyle = {
     backdropFilter: 'blur(12px)',
     WebkitBackdropFilter: 'blur(12px)',
-    background: 'linear-gradient(to bottom, rgba(0,0,0,0.85), rgba(0,0,0,0))',
+    background: 'linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(255,255,255,0))',
     maskImage: 'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.9) 30%, transparent 100%)',
     WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.9) 30%, transparent 100%)',
   }

@@ -4,7 +4,6 @@ import accessibility from '../assets/service-accessibility.png'
 import chatgptLogo from '../assets/chatgpt-logo.svg'
 import aiIcon from '../assets/ai-icon.svg'
 import { Reveal } from './motion'
-import { Section, SectionHead } from './v2/Section'
 
 const services = [
   {
@@ -14,7 +13,7 @@ const services = [
   },
   {
     title: 'AI-First Workflow',
-    body: 'Research and AI-assisted prototyping with Claude, ChatGPT, Higgsfield, Cursor and Figma.',
+    body: 'Research and AI-assisted prototyping with Claude, n8n/Make and Midjourney.',
     isAi: true,
   },
   {
@@ -29,54 +28,46 @@ const services = [
   },
 ]
 
-function AiTile() {
-  return (
-    <div className="relative flex size-full items-center justify-center bg-[radial-gradient(80%_70%_at_50%_30%,rgba(255,255,255,0.099),transparent_70%),#0f0f14]">
-      {/* back tile: graphite, ChatGPT knot */}
-      <div className="absolute left-[calc(50%-74px)] top-[calc(50%-14px)] flex size-[68px] -rotate-[10deg] items-center justify-center rounded-[18px] bg-gradient-to-br from-[#34343d] to-[#18181e] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.06),0_14px_26px_-10px_rgba(0,0,0,0.9)]">
-        <img src={chatgptLogo} alt="" className="size-9 opacity-90" />
-      </div>
-      {/* front tile: violet, burst */}
-      <div className="absolute left-[calc(50%-14px)] top-[calc(50%-46px)] flex size-[68px] rotate-[9deg] items-center justify-center rounded-[18px] bg-gradient-to-br from-[#55555f] to-[#2a2a31] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_0_0_1px_rgba(255,255,255,0.225),0_16px_34px_-10px_rgba(255,255,255,0.36)]">
-        <img src={aiIcon} alt="" className="size-9" />
-      </div>
-    </div>
-  )
-}
-
 export default function Services() {
   return (
-    <Section id="services">
-      <SectionHead eyebrow="Capabilities" title="What I bring" em="to a product team.">
-        Across phones, desktops, browsers, clouds, and every surface where work actually happens.
-      </SectionHead>
+    <section id="services" className="flex w-full flex-col items-center gap-[26px]">
+      <Reveal><div className="flex flex-col items-center text-center">
+        <h2 className="font-display text-[32px] font-medium leading-10 tracking-[-0.2297px] text-[#202020]">
+          My capabilities that fulfill all your wishes
+        </h2>
+        <p className="mt-2 max-w-[350px] text-[14px] leading-[17px] text-[#404040]">
+          Across phones, desktops, browsers, clouds, and every surface where work actually happens.
+        </p>
+      </div></Reveal>
 
-      <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-x-[38px] gap-y-[29px] sm:grid-cols-2">
         {services.map((service, si) => (
-          <Reveal key={service.title} delay={si * 90} className="h-full">
-            <article className="v-panel v-light group flex h-full flex-col overflow-hidden !rounded-[22px] p-2">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] lg:aspect-square ring-1 ring-white/[0.07]">
-                {service.isAi ? (
-                  <AiTile />
-                ) : (
-                  <img
-                    src={service.image}
-                    alt=""
-                    loading="lazy"
-                    className="size-full object-cover brightness-[0.92] transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
-                  />
-                )}
-                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(12,12,16,0.55))]" />
-                <span className="absolute left-3 top-3 font-mono text-[11px] text-white/60">0{si + 1}</span>
-              </div>
-              <div className="flex flex-col gap-2 px-3 pb-4 pt-5">
-                <h3 className="text-[17px] font-medium leading-tight tracking-[-0.02em] text-ink">{service.title}</h3>
-                <p className="text-[13.5px] leading-[1.55] text-muted">{service.body}</p>
-              </div>
-            </article>
+          <Reveal key={service.title} delay={si % 2 === 0 ? 0 : 130}>
+          <div className="flex w-[232px] flex-col items-center">
+            <div className="relative size-[169px] overflow-hidden rounded-xl border border-black/10">
+              {service.isAi ? (
+                <div className="relative flex size-full items-center justify-center bg-[#fdfdfd]">
+                  {/* back tile: dark, ChatGPT knot */}
+                  <div className="absolute left-[24px] top-[62px] flex size-[62px] -rotate-[10deg] items-center justify-center rounded-[16px] bg-gradient-to-br from-[#787878] to-[#585858] shadow-[0_12px_22px_-8px_rgba(0,0,0,0.45)]">
+                    <img src={chatgptLogo} alt="" className="size-9" />
+                  </div>
+                  {/* front tile: lighter, burst */}
+                  <div className="absolute left-[78px] top-[38px] flex size-[62px] rotate-[9deg] items-center justify-center rounded-[16px] bg-gradient-to-br from-[#c3c3c3] to-[#9d9d9d] shadow-[0_14px_26px_-10px_rgba(0,0,0,0.4)]">
+                    <img src={aiIcon} alt="" className="size-9" />
+                  </div>
+                </div>
+              ) : (
+                <img src={service.image} alt={service.title} className="size-full object-cover" />
+              )}
+            </div>
+            <p className="mt-5 text-center text-base font-semibold tracking-[0.2px] text-black">{service.title}</p>
+            <p className="mt-[10px] w-[232px] text-center text-[13px] leading-[16.5px] tracking-[-0.26px] text-[#6c6c6c]">
+              {service.body}
+            </p>
+          </div>
           </Reveal>
         ))}
       </div>
-    </Section>
+    </section>
   )
 }
