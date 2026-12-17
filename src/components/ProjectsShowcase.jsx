@@ -9,7 +9,7 @@ import { subscribeScroll, useAnimatedTrigger, reducedMotion, seg, easeOut, easeI
 /* My three most-loved works, on a Mac that behaves like the real thing:
    1. the device rises in, zoomed/cropped for an immersive feel, with a
       menu bar, a Dock and the work open in a window;
-   2. one scroll and the window genies up into the TrueDepth camera while
+   2. scrolling on, the window genies up into the TrueDepth camera while
       the next work's Dock icon bounces and its window genies out of it;
    3. the third work opens the same way and stays on the desktop;
    4. the cropped device springs out to reveal the full mockup, framed with
@@ -49,58 +49,57 @@ const BOUNCE = [70, 340] // the next app's Dock icon bounces first, like a launc
 const TICK_AT = MIN_MS * 0.9 // counter ticks as the window disappears
 const SEGMENT_MS = [OPEN_AT + OPEN_MS, OPEN_AT + OPEN_MS, 900]
 const LAST = SEGMENT_MS.length
+// share of the pinned scroll at which each transition starts
+const STEPS = [0.06, 0.36, 0.66]
+const DEAD_BAND = 0.03
 
 /* Moves `pos` toward a target at a fixed speed, one transition at a time,
-   in order. A transition that has started always finishes before the
-   motion can turn around, so no effect ever stops or reverses midway. */
+   in order. When the target turns around mid-transition, the motion turns
+   around on the spot: every frame is a pure function of `pos`, so playing
+   part of a transition backwards is the same frames in reverse. */
 function useTimeline() {
   const [pos, setPos] = useState(0)
   const api = useRef(null)
   if (!api.current) {
-    const s = { pos: 0, target: 0, end: null, dir: 0, raf: 0, last: 0 }
+    const s = { pos: 0, target: 0, raf: 0, last: 0 }
     const frame = (now) => {
       let dt = Math.min(now - s.last, 50) // no leap after a hidden tab
       s.last = now
-      while (dt > 0) {
-        if (s.end === null) {
-          if (s.pos === s.target) break
-          s.dir = s.target > s.pos ? 1 : -1
-          s.end = s.dir > 0 ? Math.floor(s.pos) + 1 : Math.ceil(s.pos) - 1
-        }
-        const k = s.dir > 0 ? s.end - 1 : s.end
-        // several queued transitions (a fast touch fling) play a bit faster
+      while (dt > 0 && s.pos !== s.target) {
+        const dir = s.target > s.pos ? 1 : -1
+        const end = dir > 0 ? Math.floor(s.pos) + 1 : Math.ceil(s.pos) - 1 // edge of this transition
+        const k = dir > 0 ? end - 1 : end
+        // several queued transitions (a fast fling) play a bit faster
         const rate = (Math.abs(s.target - s.pos) > 1 ? 1.6 : 1) / SEGMENT_MS[k]
-        const need = Math.abs(s.end - s.pos) / rate
+        const need = Math.abs(end - s.pos) / rate
         if (dt >= need) {
-          s.pos = s.end
-          s.end = null
+          s.pos = end
           dt -= need
         } else {
-          s.pos += s.dir * rate * dt
+          s.pos += dir * rate * dt
           dt = 0
         }
       }
       setPos(s.pos)
-      s.raf = s.end !== null || s.pos !== s.target ? requestAnimationFrame(frame) : 0
+      s.raf = s.pos !== s.target ? requestAnimationFrame(frame) : 0
     }
     api.current = {
       s,
       target: () => s.target,
-      busy: () => s.raf !== 0,
       go(t) {
         if (reducedMotion()) return api.current.jump(t)
         s.target = t
-        if (!s.raf && (s.pos !== t || s.end !== null)) {
+        if (!s.raf && s.pos !== t) {
           s.last = performance.now()
           s.raf = requestAnimationFrame(frame)
         }
       },
       // set a state with no animation (reduced motion, or while off screen)
       jump(t) {
+        if (s.pos === t && s.target === t) return
         cancelAnimationFrame(s.raf)
         s.raf = 0
         s.pos = s.target = t
-        s.end = null
         setPos(t)
       },
     }
@@ -114,11 +113,6 @@ function useTimeline() {
   }, [])
   return [pos, api.current]
 }
-
-// desktop pointers step one work per scroll gesture; touch screens and
-// reduced motion follow the scroll position instead
-const wheelStepping = () =>
-  typeof window !== 'undefined' && !reducedMotion() && !window.matchMedia('(pointer: coarse)').matches
 
 /* ── Mac window chrome ─────────────────────────────────────────────────
    The same measurements draw the live window (DOM) and the canvas copy
@@ -412,70 +406,20 @@ export default function ProjectsShowcase() {
       setInView(r.top < vh * 0.6)
       // luxury parallax: the wallpaper lags the page scroll a touch
       setBgOff(reducedMotion() ? 0 : Math.max(-30, Math.min(30, -r.top * 0.06)))
-      if (wheelStepping()) {
-        // Off screen, settle on the state a reader will meet next: the first
-        // work when coming from above, the full mockup when coming back up
-        // from below (also after keyboard or scrollbar jumps past it).
-        if (r.bottom <= 0 && timeline.target() !== LAST) timeline.jump(LAST)
-        else if (r.top >= vh && timeline.target() !== 0) timeline.jump(0)
-      } else {
-        // touch & reduced motion: the scroll position picks the state, and
-        // the timeline still plays every transition in order to reach it
-        const total = r.height - vh
-        const p = total > 0 ? clamp01(-r.top / total) : 0
-        timeline.go(p > 0.62 ? 3 : p > 0.36 ? 2 : p > 0.08 ? 1 : 0)
-      }
+      const total = r.height - vh
+      const p = total > 0 ? clamp01(-r.top / total) : 0
+      // The scroll position picks the state and the page always scrolls
+      // freely. Crossing a step plays that transition on its own clock (no
+      // need to keep scrolling), and scrolling back turns it around midway.
+      // A small dead band stops a hand resting on a threshold from
+      // flickering the effect back and forth.
+      let t = timeline.target()
+      while (t < LAST && p > STEPS[t]) t++
+      while (t > 0 && p < STEPS[t - 1] - DEAD_BAND) t--
+      // off screen (a keyboard or scrollbar jump), arrive already settled
+      if (r.bottom <= 0 || r.top >= vh) timeline.jump(t)
+      else timeline.go(t)
     })
-  }, [timeline])
-
-  /* One scroll gesture = one work, and it fires the moment the section is
-     pinned. Wheel input is captured while pinned: the first movement fires
-     the next transition and the rest of that gesture (trackpad momentum
-     included) is swallowed, as is any gesture that starts while a
-     transition is playing. So a transition can't be skipped, doubled,
-     interrupted or scrolled away from; the next gesture moves on. At either
-     end a fresh gesture scrolls the page on as normal. */
-  useEffect(() => {
-    if (!wheelStepping()) return
-    const GESTURE_GAP = 200 // ms of silence that ends a wheel gesture
-    const FIRE_PX = 4 // ignore stray 1–3px dribbles
-    const g = { last: 0, acc: 0, consumed: false }
-    const onWheel = (e) => {
-      const el = wrapRef.current
-      if (!el) return
-      // the event's own input time, not when it was handled: a busy frame
-      // delays handling, and that delay must not read as a pause between
-      // gestures (it would let the rest of one flick fire a second step)
-      const now = e.timeStamp || performance.now()
-      if (now - g.last > GESTURE_GAP) {
-        g.acc = 0
-        g.consumed = timeline.busy()
-      }
-      g.last = now
-      const r = el.getBoundingClientRect()
-      const vh = window.innerHeight
-      const pinned = r.top <= 2 && r.bottom >= vh - 2
-      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * vh : e.deltaY
-      if (!pinned || !dy) return
-      const dir = dy > 0 ? 1 : -1
-      const target = timeline.target()
-      const canStep = dir > 0 ? target < LAST : target > 0
-      if (!canStep && !g.consumed) return // at an end: scroll the page on
-      e.preventDefault()
-      if (g.consumed) return
-      if (timeline.busy()) {
-        g.consumed = true
-        return
-      }
-      if (Math.sign(g.acc) !== dir) g.acc = 0
-      g.acc += dy
-      if (Math.abs(g.acc) >= FIRE_PX) {
-        g.consumed = true
-        timeline.go(target + dir)
-      }
-    }
-    window.addEventListener('wheel', onWheel, { passive: false })
-    return () => window.removeEventListener('wheel', onWheel)
   }, [timeline])
 
   const enter = useAnimatedTrigger(inView, 800, easeOut) // device rises + focuses on approach
@@ -583,7 +527,7 @@ export default function ProjectsShowcase() {
   })
 
   return (
-    <section ref={wrapRef} className="relative w-full" style={{ height: '175vh' }}>
+    <section ref={wrapRef} className="relative w-full" style={{ height: '250vh' }}>
       <div className="sticky top-0 h-screen w-full overflow-hidden">
         {/* heading pinned above the device */}
         <div className="absolute left-1/2 top-[88px] z-10 flex w-full max-w-[445px] -translate-x-1/2 flex-col items-center px-6 text-center sm:px-5">
