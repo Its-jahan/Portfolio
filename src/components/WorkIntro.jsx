@@ -3,6 +3,7 @@ import iconPrev from '../assets/carousel-icon-prev.svg'
 import iconNext from '../assets/carousel-icon-next.svg'
 import ocean from '../assets/carousel-ocean.jpg'
 import { Reveal, EASE } from './motion'
+import { makeCards } from './v2/DetailCards'
 
 /* Interactive carousel cards — each one is a tiny live design-tool demo
    (not a static image): a control in the footer changes something in the
@@ -460,6 +461,8 @@ const SLIDES = [
   CounterSlide,
   PaddingSlide,
   BorderSlide,
+  // ten more live before / after cards, shared with the dark site and drawn in this site's light theme
+  ...makeCards(['concentric', 'easing', 'states', 'hit', 'shift', 'stagger', 'wrap', 'contrast', 'focus', 'quotes'], 'light', 0),
 ]
 const SLIDE_W = CARD_W
 const SLIDE_GAP = 14
@@ -481,7 +484,7 @@ export default function WorkIntro() {
     <section id="work" className="flex w-full flex-col items-center pt-[111px]">
       <Reveal>
         <h2 className="pb-[21px] text-center font-display text-[26px] font-medium leading-[34px] tracking-[-0.2297px] text-[#202020] sm:text-[32px] sm:leading-[40px]">
-          What Makes me a exceptional designer?
+          What Makes me an exceptional designer?
         </h2>
       </Reveal>
 
