@@ -88,8 +88,8 @@ export default function Hero() {
         </div>
       </div></Reveal>
 
-      {/* CTA with "Call To Action" annotation */}
-      <Reveal once delay={280} duration={950}><div className="relative inline-block">
+      {/* CTAs with "Call To Action" annotation */}
+      <Reveal once delay={280} duration={950}><div className="relative flex items-center gap-2">
         <a
           href="https://calendly.com/apply-jahan/30min"
           target="_blank"
@@ -97,6 +97,12 @@ export default function Hero() {
           className="inline-flex h-[38px] items-center justify-center rounded-full border border-black bg-black px-4 font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.4),0_25px_25px_-3.75px_rgba(0,0,0,0.11)]"
         >
           Book a call with me
+        </a>
+        <a
+          href="/works"
+          className="inline-flex h-[38px] items-center justify-center rounded-full border border-[#e0e0e0] bg-white px-4 font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-[#18181a] shadow-[0_1px_1px_rgba(0,0,0,0.06),0_2px_2px_rgba(0,0,0,0.04)]"
+        >
+          See my work
         </a>
         <div className="absolute left-full top-1/2 hidden -translate-y-1/2 items-center gap-2 pl-2 sm:flex">
           <span className="h-px w-4 border-t border-dashed border-[#e0e0e0]" />
