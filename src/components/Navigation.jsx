@@ -71,6 +71,24 @@ export default function Navigation() {
               ))}
             </div>
 
+            {/* icon only on phones, where the pill has no room for the label */}
+            <a
+              href="/amirhossein-jahangir-cv.pdf"
+              download="Amirhossein-Jahangir-CV.pdf"
+              aria-label="Download my CV"
+              className="-mx-2 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[24px] px-2 font-inter text-[14px] font-medium leading-[15.68px] tracking-[-0.14px] text-black transition-colors hover:bg-black/[0.04]"
+              style={{
+                paddingTop: compact ? 5 : 7,
+                paddingBottom: compact ? 5 : 7,
+                transition: `padding 450ms ${EASE}`,
+              }}
+            >
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2.5v8m0 0L4.75 7.25M8 10.5l3.25-3.25M3 13.5h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="hidden sm:inline">Download my CV</span>
+            </a>
+
             <a
               href="https://calendly.com/apply-jahan/30min"
               target="_blank"
