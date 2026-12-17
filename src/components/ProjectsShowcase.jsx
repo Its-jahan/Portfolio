@@ -1,6 +1,9 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import mockupScreen from '../assets/mockup-screen.jpg'
 import myLogo from '../assets/jakub-logo.svg'
+import shotOpo from '../assets/works-opo.webp'
+import shotInddex from '../assets/works-inddex.webp'
+import shotHibuy from '../assets/works-hibuy.webp'
 import { subscribeScroll, useAnimatedTrigger, reducedMotion, seg, easeOut, easeInOut, clamp01 } from './motion'
 
 /* My three most-loved works, on a Mac that behaves like the real thing:
@@ -13,12 +16,13 @@ import { subscribeScroll, useAnimatedTrigger, reducedMotion, seg, easeOut, easeI
       a 40px margin.
    The camera housing shows which work is on screen: 1/3, 2/3, 3/3. */
 
-const MEDIA = 'https://jahan-portfolio-nu.vercel.app'
-
+// Top crops of each project's screenshot (1600px wide at most). The full
+// page shots are up to 2880×20106px, and decoding one when its window first
+// shows froze the page for a third of a second mid-animation.
 const WORKS = [
-  { id: '01', name: 'Opo finance', initial: 'O', tile: ['#3a2c1d', '#0e0b08'], src: encodeURI(MEDIA + '/images/projects/opo/forex.png') },
-  { id: '02', name: 'Inddex', initial: 'I', tile: ['#123a33', '#06140f'], src: encodeURI(MEDIA + '/images/projects/inddex/1440w light.png') },
-  { id: '03', name: 'Hi&buy', initial: 'H', tile: ['#4f6bff', '#2a2fb8'], src: encodeURI(MEDIA + '/images/projects/HIBUY/Desktop - 8.png') },
+  { id: '01', name: 'Opo finance', initial: 'O', tile: ['#3a2c1d', '#0e0b08'], src: shotOpo },
+  { id: '02', name: 'Inddex', initial: 'I', tile: ['#123a33', '#06140f'], src: shotInddex },
+  { id: '03', name: 'Hi&buy', initial: 'H', tile: ['#4f6bff', '#2a2fb8'], src: shotHibuy },
 ]
 
 const ASPECT = 2.169 // mockup-screen.jpg width / height
@@ -162,9 +166,9 @@ const MacWindow = memo(function MacWindow({ index, c, visible, enter, imgRefs })
   )
 })
 
-/* Decodes a screenshot off the main thread, cropped to the top part a
-   window can show and capped in size, so the genie never stalls on a
-   multi-megabyte, full-page PNG. Falls back to the <img> itself. */
+/* Decodes a screenshot into a bitmap, cropped to the top part a window can
+   show and capped in size, so drawing it on every genie frame stays cheap.
+   Falls back to the <img> itself. */
 function prepareShot(img) {
   const nw = img.naturalWidth
   const nh = img.naturalHeight
@@ -370,6 +374,9 @@ export default function ProjectsShowcase() {
       if (!img) return
       const prep = () => {
         if (dead || !img.naturalWidth) return
+        // decode the live <img> too, so showing a hidden window later
+        // doesn't stall the page on a multi-megabyte decode
+        img.decode?.().catch(() => {})
         prepareShot(img).then((shot) => {
           if (dead) return
           shots.current[i] = shot
@@ -436,7 +443,10 @@ export default function ProjectsShowcase() {
     const onWheel = (e) => {
       const el = wrapRef.current
       if (!el) return
-      const now = performance.now()
+      // the event's own input time, not when it was handled: a busy frame
+      // delays handling, and that delay must not read as a pause between
+      // gestures (it would let the rest of one flick fire a second step)
+      const now = e.timeStamp || performance.now()
       if (now - g.last > GESTURE_GAP) {
         g.acc = 0
         g.consumed = timeline.busy()
