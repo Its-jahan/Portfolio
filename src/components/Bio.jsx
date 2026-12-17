@@ -1,4 +1,4 @@
-import bust from '../assets/bio-bust.png'
+import bust from '../assets/bio-bust.webp'
 import waxSealBadge from '../assets/Stamped.svg'
 import { useEffect, useRef, useState } from 'react'
 import { Reveal, reducedMotion } from './motion'
