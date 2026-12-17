@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { reducedMotion } from '../motion'
-import { timeline } from '../Bio'
+import { rows } from './Experience'
 import { PROJECTS } from '../../pages/Works'
 
 const stats = [
   { value: 2020, from: 2012, label: 'Designing since', note: 'Freelance from day one', tag: 'Start' },
-  { value: timeline.length, label: 'Roles, all remote', note: 'Studios, startups and my own', tag: 'CV' },
+  { value: rows.length, label: 'Roles, all remote', note: 'Studios, startups and my own', tag: 'CV' },
   { value: PROJECTS.length, label: 'Projects in this portfolio', note: 'Dashboards, landings, apps', tag: 'Work' },
   { value: 4, label: 'Core disciplines', note: 'UI/UX, systems, motion, accessibility', tag: 'Craft' },
 ]

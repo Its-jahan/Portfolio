@@ -2,8 +2,7 @@ import { Section } from './Section'
 import { Reveal } from '../motion'
 
 // Reverse-chronological by start date. Every role is remote.
-const rows = [
-  { when: 'Sep 2025 → Now', role: 'Founder', co: 'GerdoAI', type: 'Founder', now: true },
+export const rows = [
   {
     when: 'Aug → Dec 2026',
     role: 'UI/UX Designer',
