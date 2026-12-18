@@ -109,19 +109,37 @@ export function useDotField(sectionRef, canvasRef, targetRef, lit) {
           base[y * cols + x] = (lum * 0.85 + 0.15) * fade
         }
       }
-      /* the resting field, drawn once and reused under every hover frame */
+      /* the resting field, drawn once and reused under every hover frame: a tile of dots repeated over
+         the canvas, then masked by the picture (one pixel per dot, scaled up without smoothing), two
+         draws in place of tens of thousands */
       rest = document.createElement('canvas')
       rest.width = cv.width
       rest.height = cv.height
       const rc = rest.getContext('2d')
-      rc.setTransform(dpr, 0, 0, dpr, 0, 0)
-      rc.fillStyle = ctx.fillStyle
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const a = base[y * cols + x] * REST
-          if (a >= 0.012) dot(rc, x * CELL + CELL / 2, y * CELL + CELL / 2, R * 0.75, a)
-        }
+      const TILE = 10
+      const tile = document.createElement('canvas')
+      tile.width = Math.round(TILE * CELL * dpr)
+      tile.height = tile.width
+      const tc = tile.getContext('2d')
+      tc.setTransform(tile.width / (TILE * CELL), 0, 0, tile.width / (TILE * CELL), 0, 0)
+      tc.fillStyle = '#f4f4f6'
+      for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) dot(tc, x * CELL + CELL / 2, y * CELL + CELL / 2, R * 0.75, 1)
+      rc.fillStyle = rc.createPattern(tile, 'repeat')
+      rc.fillRect(0, 0, rest.width, rest.height)
+      const mask = document.createElement('canvas')
+      mask.width = cols
+      mask.height = rows
+      const mc = mask.getContext('2d')
+      const img = mc.createImageData(cols, rows)
+      for (let i = 0; i < cols * rows; i++) {
+        const a = base[i] * REST
+        img.data[i * 4 + 3] = a >= 0.012 ? Math.round(a * 255) : 0
       }
+      mc.putImageData(img, 0, 0)
+      rc.globalCompositeOperation = 'destination-in'
+      rc.imageSmoothingEnabled = false
+      rc.drawImage(mask, 0, 0, cols * CELL * (rest.width / W), rows * CELL * (rest.height / H))
+      rc.globalCompositeOperation = 'source-over'
       measureQuiet()
       draw()
     }

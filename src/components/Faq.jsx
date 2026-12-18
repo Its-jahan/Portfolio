@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import headshot from '../assets/headshot.png'
+import headshot from '../assets/headshot.webp'
 import { Reveal, EASE } from './motion'
 import { Section } from './v2/Section'
 

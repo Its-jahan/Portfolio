@@ -6,13 +6,18 @@
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <style>html,body{background:#000}</style>
+<!-- fonts start loading with the page (an @import in the CSS found them only after the script and the
+     stylesheet had loaded); weights trimmed to the ones in use, no optical-size axis -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Google+Sans+Code:wght@400;500&family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&family=Barlow+Condensed:wght@500&display=swap">
 <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32">
 <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192">
 <title>Amirhossein Jahangir — Product Designer</title>
 <meta name="description" content="Amirhossein Jahangir is a product designer based in Yerevan, Armenia, working remotely across product design, UI/UX and design systems with an AI-first workflow.">
 <script>
   /* the home page opens dark: nothing shows until the falling light lands (Hero sets data-stage="lit") */
-  if (location.pathname === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (location.pathname === '/' && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.dataset.stage = 'dark'
     setTimeout(function () { document.documentElement.dataset.stage = 'lit' }, 6000)
   }

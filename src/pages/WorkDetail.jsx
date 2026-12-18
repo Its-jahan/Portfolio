@@ -3,9 +3,8 @@ import Navigation from '../components/Navigation'
 import Footer from '../components/Footer'
 import ScrollEdgeBlur from '../components/ScrollEdgeBlur'
 import { Reveal } from '../components/motion'
-import { PROJECTS } from './Works'
+import { MEDIA, PROJECTS } from '../data/projects'
 
-const MEDIA = 'https://jahan-portfolio-nu.vercel.app'
 
 
 /* ── Gallery layouts per type ────────────────────────────────────── */
@@ -196,6 +195,7 @@ function CaseStudy({ cs }) {
         {cs.outcome && (
           <Reveal once>
             <div className="v-panel v-light v-beam !rounded-[20px] px-7 py-6">
+              <span aria-hidden="true" className="v-beam__ring"><span className="v-beam__spin" /></span>
               <h3 className="mb-3 v-eyebrow !text-[11px]">Outcome</h3>
               <p className="text-[18px] leading-[1.6] tracking-[-0.01em] text-ink">{cs.outcome}</p>
             </div>

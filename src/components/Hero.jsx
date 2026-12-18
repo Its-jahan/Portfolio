@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import waxSeal from '../assets/Stamped.svg'
+import waxSeal from '../assets/stamped.webp'
 import bust from '../assets/bio-bust.webp'
 import { reducedMotion } from './motion'
 import { Arrow } from './v2/Section'

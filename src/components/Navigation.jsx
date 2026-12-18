@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import headshot from '../assets/headshot.png'
+import headshot from '../assets/headshot.webp'
 import { EASE } from './motion'
 
 const links = [

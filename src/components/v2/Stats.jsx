@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { reducedMotion } from '../motion'
 import { rows } from './Experience'
-import { PROJECTS } from '../../pages/Works'
+import { PROJECTS } from '../../data/projects'
 
 const stats = [
   { value: 2020, from: 2012, label: 'Designing since', note: 'Freelance from day one', tag: 'Start' },

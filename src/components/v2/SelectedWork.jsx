@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { PROJECTS } from '../../pages/Works'
+import { PROJECTS } from '../../data/projects'
 import { Section, SectionHead, Arrow } from './Section'
 import { Reveal, EASE } from '../motion'
 

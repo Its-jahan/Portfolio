@@ -1,5 +1,5 @@
-import productDesign from '../assets/service-product-design.png'
-import motion from '../assets/service-motion.png'
+import productDesign from '../assets/service-product-design.webp'
+import motion from '../assets/service-motion.webp'
 import accessibility from '../assets/service-accessibility.png'
 import chatgptLogo from '../assets/chatgpt-logo.svg'
 import aiIcon from '../assets/ai-icon.svg'

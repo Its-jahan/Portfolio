@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import headshot from '../../assets/headshot.png'
+import headshot from '../../assets/headshot.webp'
 
 /* The details rail: each card is one small craft decision, shown as a live before / after.
    While a card is on screen it plays its own little loop and flips from "before" to "after"
@@ -117,7 +117,14 @@ function Card({ n, title, options, captions, demo: Demo, theme }) {
   }, [auto, state, options.length])
 
   return (
-    <div ref={ref} data-theme={theme} className="dc dc-card flex shrink-0 flex-col overflow-hidden" style={{ width: CARD_W, height: CARD_H }}>
+    // a card out of view holds its animations (the rail scrolls sideways, so most cards are off screen)
+    <div
+      ref={ref}
+      data-theme={theme}
+      data-off={seen ? undefined : ''}
+      className="dc dc-card flex shrink-0 flex-col overflow-hidden"
+      style={{ width: CARD_W, height: CARD_H }}
+    >
       <div className="relative flex-1 overflow-hidden">
         <div className="absolute inset-x-5 top-4 z-[2] flex items-center justify-between">
           <p className="flex items-baseline gap-2.5">

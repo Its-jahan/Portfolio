@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import headshot from '../assets/headshot.png'
+import headshot from '../assets/headshot.webp'
 import iconCopy from '../assets/icon-copy.svg'
 import iconLinkedin from '../assets/icon-linkedin.svg'
 import iconGithub from '../assets/icon-github.svg'

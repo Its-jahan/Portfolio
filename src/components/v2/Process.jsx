@@ -77,19 +77,31 @@ export default function Process() {
                 aria-pressed={lit}
                 className="group relative flex min-h-[250px] flex-col lg:min-h-[340px] justify-between overflow-hidden border-white/[0.075] bg-panel p-6 text-left [&:not(:last-child)]:border-b sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:[&:not(:last-child)]:border-r"
               >
-                {/* the numeral: dim, then lit from above when its turn comes */}
+                {/* the numeral: dim, with a lit copy (glow baked in) that fades over it when its turn comes;
+                    only opacity changes, so the big glyph is never repainted */}
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-6 right-3 select-none font-display text-[200px] font-semibold leading-none tracking-[-0.06em]"
                   style={{
                     color: 'transparent',
-                    backgroundImage: lit
-                      ? 'linear-gradient(180deg,#fff 10%,rgba(255,255,255,0.413) 55%,transparent 92%)'
-                      : 'linear-gradient(180deg,rgba(255,255,255,0.09) 10%,transparent 85%)',
+                    backgroundImage: 'linear-gradient(180deg,rgba(255,255,255,0.09) 10%,transparent 85%)',
                     WebkitBackgroundClip: 'text',
                     backgroundClip: 'text',
-                    filter: lit ? 'drop-shadow(0 0 24px rgba(255,255,255,0.225))' : 'none',
-                    transition: `filter 700ms ${EASE}`,
+                  }}
+                >
+                  {st.n}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-6 right-3 select-none font-display text-[200px] font-semibold leading-none tracking-[-0.06em] will-change-[opacity]"
+                  style={{
+                    color: 'transparent',
+                    backgroundImage: 'linear-gradient(180deg,#fff 10%,rgba(255,255,255,0.413) 55%,transparent 92%)',
+                    WebkitBackgroundClip: 'text',
+                    backgroundClip: 'text',
+                    filter: 'drop-shadow(0 0 24px rgba(255,255,255,0.225))',
+                    opacity: lit ? 1 : 0,
+                    transition: `opacity 700ms ${EASE}`,
                   }}
                 >
                   {st.n}
@@ -122,11 +134,12 @@ export default function Process() {
 
                 {/* a hairline that fills while it is this step's turn */}
                 <span className="absolute inset-x-0 bottom-0 h-px bg-white/[0.04]">
+                  {/* scaleX, not width: the fill never makes the page lay out again */}
                   <span
-                    className="block h-px bg-[linear-gradient(90deg,#71717a,#ffffff)]"
+                    className="block h-px origin-left bg-[linear-gradient(90deg,#71717a,#ffffff)]"
                     style={{
-                      width: lit ? '100%' : '0%',
-                      transition: lit && !hover ? 'width 2600ms linear' : `width 400ms ${EASE}`,
+                      transform: `scaleX(${lit ? 1 : 0})`,
+                      transition: lit && !hover ? 'transform 2600ms linear' : `transform 400ms ${EASE}`,
                     }}
                   />
                 </span>

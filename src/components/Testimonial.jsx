@@ -1,4 +1,4 @@
-import avatar from '../assets/testimonial-avatar.png'
+import avatar from '../assets/testimonial-avatar.webp'
 import { Reveal } from './motion'
 import { Section } from './v2/Section'
 
@@ -7,6 +7,7 @@ export default function Testimonial() {
     <Section>
       <Reveal>
         <figure className="v-panel v-light v-beam grid gap-10 overflow-hidden p-[clamp(24px,4vw,48px)] md:grid-cols-[1.7fr_1fr] md:gap-14">
+          <span aria-hidden="true" className="v-beam__ring"><span className="v-beam__spin" /></span>
           <div className="relative">
             <span className="v-eyebrow relative">Client words</span>
             <blockquote className="relative mt-6 text-[clamp(22px,2.6vw,32px)] font-medium leading-[1.3] tracking-[-0.03em] text-fg2">

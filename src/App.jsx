@@ -1,35 +1,24 @@
+import { lazy, startTransition, Suspense, useEffect, useState } from 'react'
 import Navigation from './components/Navigation'
 import Hero from './components/Hero'
-import Stats from './components/v2/Stats'
-import SelectedWork from './components/v2/SelectedWork'
-import Details from './components/v2/Details'
-import Process from './components/v2/Process'
-import Services from './components/Services'
-import Experience from './components/v2/Experience'
-import Testimonial from './components/Testimonial'
-import ContactChat from './components/ContactChat'
-import Faq from './components/Faq'
-import Footer from './components/Footer'
-import Works from './pages/Works'
-import WorkDetail from './pages/WorkDetail'
+/* below the hero, and the works pages, load as their own chunks */
+const HomeRest = lazy(() => import('./components/HomeRest'))
+const HomeFooter = lazy(() => import('./components/HomeRest').then((m) => ({ default: m.HomeFooter })))
+const Works = lazy(() => import('./pages/Works'))
+const WorkDetail = lazy(() => import('./pages/WorkDetail'))
 
 function Home() {
+  // the rest of the page renders as a transition, in small slices, so it never holds up the hero
+  const [rest, setRest] = useState(false)
+  useEffect(() => startTransition(() => setRest(true)), [])
   return (
     <div className="relative min-h-screen overflow-x-clip">
       <Navigation />
       <main className="v-frame">
         <Hero />
-        <Stats />
-        <SelectedWork />
-        <Details />
-        <Process />
-        <Services />
-        <Experience />
-        <Testimonial />
-        <ContactChat />
-        <Faq />
+        <Suspense fallback={<div className="min-h-screen" />}>{rest ? <HomeRest /> : <div className="min-h-screen" />}</Suspense>
       </main>
-      <Footer />
+      <Suspense fallback={null}>{rest && <HomeFooter />}</Suspense>
     </div>
   )
 }
@@ -37,7 +26,9 @@ function Home() {
 export default function App() {
   // lightweight path routing (vercel.json rewrites all paths to index.html)
   const path = typeof window !== 'undefined' ? window.location.pathname : '/'
-  if (path === '/works') return <Works />
-  if (path.startsWith('/works/')) return <WorkDetail />
+  if (path === '/works' || path.startsWith('/works/'))
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-black" />}>{path === '/works' ? <Works /> : <WorkDetail />}</Suspense>
+    )
   return <Home />
 }

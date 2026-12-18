@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import bust from '../../assets/bio-bust.webp'
 import { reducedMotion } from '../motion'
+import { createGLDots } from './glDots'
 
 /* The hero bust, drawn in points of light: the photo is sampled on a fine hex grid and every sample
    becomes a dot, larger and brighter where the marble is lit (a halftone in the hero's dot language).
@@ -45,7 +46,7 @@ export default function DotBust({ lit, sectionRef }) {
     let hx, hy, x, y, vx, vy, val, sx, sy, dl, curl, boost, lev
     const RAD = new Float32Array(LEVELS)
     const ALPHA = new Float32Array(LEVELS)
-    let rest, buf, bctx, tint, tctx
+    let rest, buf, bctx, tint, tctx, gld, cell
     let mode = 'wait'
     let t0 = 0
     let formEnd = 0
@@ -87,7 +88,7 @@ export default function DotBust({ lit, sectionRef }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
       /* sample the photo: contained in the box, sitting on its bottom edge */
-      const cell = bw >= 340 ? 3.5 : 3.2
+      cell = bw >= 340 ? 3.5 : 3.2
       const rowH = cell * 0.866
       const s = Math.min(bw / img.naturalWidth, bh / img.naturalHeight)
       const iw = img.naturalWidth * s
@@ -162,9 +163,12 @@ export default function DotBust({ lit, sectionRef }) {
         ALPHA[l] = 0.3 + 0.7 * f
       }
 
-      ;[rest] = offscreen()
-      paint(rest.getContext('2d'), hx, hy, 1, false)
+      /* the GPU draws the dots when it can (one call for thousands); the 2D canvas is the fallback */
+      gld?.dispose()
+      gld = createGLDots(cv.width, cv.height)
       ;[buf, bctx] = offscreen()
+      ;[rest] = offscreen()
+      rest.getContext('2d').drawImage(dots(hx, hy, 1, false), 0, 0, W, H)
       ;[tint, tctx] = offscreen()
 
       if (still) {
@@ -175,7 +179,18 @@ export default function DotBust({ lit, sectionRef }) {
       kick()
     }
 
-    /* every dot is drawn at one of a few sizes and strengths, one path per level */
+    /* the dots at these positions, at strength val × m (+ boost), on a canvas ready to compose */
+    const dots = (px, py, m, useBoost) => {
+      if (gld) {
+        const arr = typeof m === 'number' ? null : m
+        gld.draw(N, px, py, (i) => val[i] * (arr ? arr[i] : m) + (useBoost ? boost[i] : 0), { width: W, height: H, dpr, cell })
+        return gld.canvas
+      }
+      paint(bctx, px, py, m, useBoost)
+      return buf
+    }
+
+    /* 2D fallback: every dot is drawn at one of a few sizes and strengths, one path per level */
     const paint = (c, px, py, m, useBoost) => {
       c.clearRect(0, 0, W, H)
       c.fillStyle = '#f4f4f6'
@@ -385,8 +400,7 @@ export default function DotBust({ lit, sectionRef }) {
       let layer = rest
       if (moving) {
         const m = step(now)
-        paint(bctx, x, y, m, mode !== 'wait')
-        layer = buf
+        layer = dots(x, y, m, mode !== 'wait')
       }
       compose(layer, now)
       if (moving || glitch) raf = requestAnimationFrame(tick)
@@ -456,6 +470,7 @@ export default function DotBust({ lit, sectionRef }) {
     el.addEventListener('pointerdown', onDown)
     return () => {
       alive = false
+      gld?.dispose()
       ro.disconnect()
       io.disconnect()
       clearTimeout(timer)
