@@ -574,7 +574,7 @@ html[data-stage="dark"] .v-frame {
 .v-hero__pool {
   position: absolute;
   left: 50%;
-  bottom: -130px;
+  bottom: -76px;
   z-index: 1;
   width: 780px;
   height: 300px;
@@ -599,31 +599,17 @@ html[data-stage="dark"] .v-frame {
 .v-hero[data-lit="1"] .v-hero__bust {
   filter: brightness(1) saturate(1) contrast(1);
 }
-/* the bust in points of light: same footprint as the old photo (276 × 378, scaled 1.32 / 1.08) */
+/* the bust in points of light, standing in black water (drawn in the room below the box) */
 .v-dotbust {
-  width: 364px;
-  height: 500px;
+  width: 336px;
+  height: 462px;
   touch-action: pan-y;
 }
 @media (max-width: 1023px) {
   .v-dotbust {
-    width: 298px;
-    height: 408px;
-  }
-}
-/* standing on a ground: a little smaller, with the ground drawn in the room below */
-.v-dotbust--ground {
-  width: 336px;
-  height: 462px;
-}
-@media (max-width: 1023px) {
-  .v-dotbust--ground {
     width: 272px;
     height: 374px;
   }
-}
-.v-hero__pool--ground {
-  bottom: calc(var(--room) - 140px);
 }
 /* motes rising through the light: transform and opacity only, so they run on the compositor */
 .v-dotbust__motes {
