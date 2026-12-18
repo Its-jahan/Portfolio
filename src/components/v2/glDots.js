@@ -8,6 +8,8 @@ attribute vec3 a;
 uniform vec2 res;
 uniform float dpr;
 uniform float cell;
+uniform float soft;
+uniform float oy;
 varying float vr;
 varying float va;
 void main() {
@@ -19,9 +21,9 @@ void main() {
   float v = clamp(a.z, 0.0, 1.0);
   float r = cell * 0.5 * (0.26 + 0.74 * sqrt(v)) * dpr;
   vr = r;
-  va = 0.3 + 0.7 * v;
+  va = soft > 0.5 ? min(1.0, v * 1.4) : 0.3 + 0.7 * v;
   gl_PointSize = 2.0 * r + 2.0;
-  vec2 c = a.xy / res * 2.0 - 1.0;
+  vec2 c = (a.xy - vec2(0.0, oy)) / res * 2.0 - 1.0;
   gl_Position = vec4(c.x, -c.y, 0.0, 1.0);
 }`
 
@@ -66,6 +68,8 @@ export function createGLDots(pxWidth, pxHeight) {
   const uRes = u('res')
   const uDpr = u('dpr')
   const uCell = u('cell')
+  const uSoft = u('soft')
+  const uOy = u('oy')
   const uCol = u('col')
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -77,7 +81,7 @@ export function createGLDots(pxWidth, pxHeight) {
   return {
     canvas,
     /* xs, ys in CSS pixels; strength(i) gives each dot's strength this frame */
-    draw(n, xs, ys, strength, { width, height, dpr, cell, color = [0.957, 0.957, 0.965] }) {
+    draw(n, xs, ys, strength, { width, height, dpr, cell, color = [0.957, 0.957, 0.965], soft = false, oy = 0 }) {
       if (n * 3 > data.length) data = new Float32Array(n * 3)
       for (let i = 0, j = 0; i < n; i++, j += 3) {
         data[j] = xs[i]
@@ -92,6 +96,8 @@ export function createGLDots(pxWidth, pxHeight) {
       gl.uniform2f(uRes, width, height)
       gl.uniform1f(uDpr, dpr)
       gl.uniform1f(uCell, cell)
+      gl.uniform1f(uSoft, soft ? 1 : 0)
+      gl.uniform1f(uOy, oy)
       gl.uniform3f(uCol, color[0], color[1], color[2])
       gl.drawArrays(gl.POINTS, 0, n)
     },

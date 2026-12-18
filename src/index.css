@@ -611,6 +611,20 @@ html[data-stage="dark"] .v-frame {
     height: 408px;
   }
 }
+/* standing on a ground: a little smaller, with the ground drawn in the room below */
+.v-dotbust--ground {
+  width: 336px;
+  height: 462px;
+}
+@media (max-width: 1023px) {
+  .v-dotbust--ground {
+    width: 272px;
+    height: 374px;
+  }
+}
+.v-hero__pool--ground {
+  bottom: calc(var(--room) - 140px);
+}
 /* motes rising through the light: transform and opacity only, so they run on the compositor */
 .v-dotbust__motes {
   position: absolute;

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import bust from '../../assets/bio-bust.webp'
 import { reducedMotion } from '../motion'
 import { createGLDots } from './glDots'
+import { GROUNDS } from './bustGrounds'
 
 /* The hero bust, drawn in points of light: the photo is sampled on a fine hex grid and every sample
    becomes a dot, larger and brighter where the marble is lit (a halftone in the hero's dot language).
@@ -28,10 +29,14 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v))
 const easeOut = (t) => 1 - (1 - t) ** 3
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5
 
-export default function DotBust({ lit, sectionRef }) {
+export default function DotBust({ lit, sectionRef, ground = 'none' }) {
   const wrapRef = useRef(null)
   const cvRef = useRef(null)
   const api = useRef(null)
+  const litRef = useRef(lit)
+  litRef.current = lit
+  /* a ground needs room under the bust: the canvas reaches further down */
+  const PB = ground !== 'none' ? 132 : PAD
 
   useEffect(() => {
     const el = wrapRef.current
@@ -39,6 +44,7 @@ export default function DotBust({ lit, sectionRef }) {
     const sec = sectionRef?.current || el
     if (!el || !cv) return
     const still = reducedMotion()
+    const make = GROUNDS[ground]
 
     let img = null
     let ctx, W, H, dpr, bw, bh
@@ -46,11 +52,20 @@ export default function DotBust({ lit, sectionRef }) {
     let hx, hy, x, y, vx, vy, val, sx, sy, dl, curl, boost, lev
     const RAD = new Float32Array(LEVELS)
     const ALPHA = new Float32Array(LEVELS)
-    let rest, buf, bctx, tint, tctx, gld, cell
+    let rest, buf, bctx, tint, tctx, gld, cell, gnd, loose
+    /* the ground has its own small layer and loop, so the bust's canvas can sleep between glitches */
+    let gg = null
+    let gcv = null
+    let gctx = null
+    let gTop = 0
+    let graf = 0
+    let gLast = 0
+    let gWake = 0
+    let gRun = false
     let mode = 'wait'
     let t0 = 0
     let formEnd = 0
-    let wantForm = false
+    let wantForm = litRef.current
     let raf = 0
     let inView = true
     let disturbed = false
@@ -81,7 +96,7 @@ export default function DotBust({ lit, sectionRef }) {
       if (!bw || !bh) return
       dpr = Math.min(2, window.devicePixelRatio || 1)
       W = bw + PAD * 2
-      H = bh + PAD * 2
+      H = bh + PAD + PB
       cv.width = Math.round(W * dpr)
       cv.height = Math.round(H * dpr)
       ctx = cv.getContext('2d')
@@ -125,6 +140,13 @@ export default function DotBust({ lit, sectionRef }) {
           pts.push(ix + (c + 0.5) * cell + shift, iy + (r + 0.5) * rowH, v)
         }
       }
+      /* where the visible bust ends: the photo fades out above the bottom of its box */
+      const lows = []
+      for (let k = 0; k < pts.length; k += 3) if (pts[k + 2] > 0.25) lows.push(pts[k + 1])
+      lows.sort((a, b) => a - b)
+      const base = lows.length ? lows[Math.floor(lows.length * 0.995)] : PAD + bh
+      const pre = make === GROUNDS.plinth ? make({ bw, bh, PAD, cell, base }) : null
+      if (pre) for (let k = 0; k < pre.extra.xs.length; k++) pts.push(pre.extra.xs[k], pre.extra.ys[k], pre.extra.vs[k])
       N = pts.length / 3
       hx = new Float32Array(N)
       hy = new Float32Array(N)
@@ -139,6 +161,7 @@ export default function DotBust({ lit, sectionRef }) {
       curl = new Float32Array(N)
       boost = new Float32Array(N)
       lev = new Uint8Array(N)
+      loose = new Float64Array(N)
       const headX = PAD + bw / 2
       const headY = PAD + bh * 0.16
       const far = Math.hypot(bw / 2, bh * 0.84)
@@ -170,13 +193,52 @@ export default function DotBust({ lit, sectionRef }) {
       ;[rest] = offscreen()
       rest.getContext('2d').drawImage(dots(hx, hy, 1, false), 0, 0, W, H)
       ;[tint, tctx] = offscreen()
+      gnd = pre || (make ? make({ W, H, bw, bh, PAD, cell, N, hx, hy, x, y, val, base }) : null)
+
+      groundLayer()
 
       if (still) {
-        ctx.drawImage(rest, 0, 0, W, H)
+        compose(rest, 0)
+        if (gnd) {
+          for (let k = 0; k < 90; k++) gnd.step(1 / 60, { mx: -1e4, my: -1e4, on: 0, live: true })
+          drawGround(1)
+        }
         return
       }
       if (wantForm && mode === 'wait') startForm()
       kick()
+      gkick()
+    }
+
+    /* a canvas just for the ground, over the bottom of the bust's canvas: GPU points when it can */
+    const groundLayer = () => {
+      gg?.dispose()
+      gcv?.remove()
+      gg = null
+      gcv = null
+      gctx = null
+      if (!gnd) return
+      gTop = Math.max(0, Math.floor(gnd.top))
+      const hh = H - gTop
+      gg = createGLDots(Math.round(W * dpr), Math.round(hh * dpr))
+      if (gg) gcv = gg.canvas
+      else {
+        gcv = document.createElement('canvas')
+        gcv.width = Math.round(W * dpr)
+        gcv.height = Math.round(hh * dpr)
+        gctx = gcv.getContext('2d')
+        gctx.setTransform(dpr, 0, 0, dpr, 0, -gTop * dpr)
+      }
+      gcv.setAttribute('aria-hidden', 'true')
+      Object.assign(gcv.style, {
+        position: 'absolute',
+        left: `${-PAD}px`,
+        top: `${gTop - PAD}px`,
+        width: `calc(100% + ${PAD * 2}px)`,
+        height: `${hh}px`,
+        pointerEvents: 'none',
+      })
+      el.appendChild(gcv)
     }
 
     /* the dots at these positions, at strength val × m (+ boost), on a canvas ready to compose */
@@ -212,11 +274,63 @@ export default function DotBust({ lit, sectionRef }) {
       c.globalAlpha = 1
     }
 
+    /* the ground's own dots, on its layer */
+    const drawGround = (k) => {
+      const o = gnd.out
+      if (gg) {
+        gg.draw(o.count, o.gx, o.gy, (i) => o.gs[i] * k, { width: W, height: H - gTop, dpr, cell, soft: true, oy: gTop })
+        return
+      }
+      if (!gctx) return
+      gctx.clearRect(0, gTop, W, H - gTop)
+      gctx.fillStyle = '#f4f4f6'
+      for (let i = 0; i < o.count; i++) {
+        const v = o.gs[i] * k
+        if (v <= 0.01) continue
+        gctx.globalAlpha = Math.min(1, v * 1.4)
+        gctx.beginPath()
+        gctx.arc(o.gx[i], o.gy[i], cell * 0.5 * (0.26 + 0.74 * Math.sqrt(Math.min(1, v))), 0, TAU)
+        gctx.fill()
+      }
+      gctx.globalAlpha = 1
+    }
+
+    /* the ground's loop: 30 frames a second is plenty for sand, water and mist; a still ground
+       (the plinth's floor) is drawn once it has faded in, then the loop stops */
+    const gtick = (now) => {
+      graf = 0
+      gRun = false
+      if (!gnd || !inView || mode === 'wait') return
+      const dt = gLast ? Math.min(66, now - gLast) : 16
+      gLast = now
+      const busy = gnd.step(dt / 1000, { mx, my, on, live: mode === 'live' })
+      drawGround(mode === 'form' ? clamp01((now - t0 - 300) / 1400) : 1)
+      if (!busy && mode === 'live') {
+        /* still: sleep until the ground's next event (a trickle of sand, a drop of water) */
+        const w = gnd.wake?.()
+        if (w != null && Number.isFinite(w)) gWake = setTimeout(gkick, Math.max(16, w))
+        return
+      }
+      /* the next frame after a timer, not on every display frame */
+      gRun = true
+      gWake = setTimeout(() => {
+        graf = requestAnimationFrame(gtick)
+      }, 1000 / (gnd.fps || 30) - 6)
+    }
+    const gkick = () => {
+      if (gRun || !gnd || !inView || still || mode === 'wait') return
+      clearTimeout(gWake)
+      gRun = true
+      gLast = 0
+      graf = requestAnimationFrame(gtick)
+    }
+
     const startForm = () => {
       mode = 'form'
       t0 = performance.now()
       formEnd = t0 + SPREAD + 220 + FORM
       kick()
+      gkick()
     }
 
     let formMul = new Float32Array(0)
@@ -253,9 +367,11 @@ export default function DotBust({ lit, sectionRef }) {
       let moved = 0
       const scan = glitch && glitch.type === 3 ? PAD + bh * ((now - glitch.t0) / GLITCH_LEN) * 1.04 : -1e4
       const r2 = REPEL * REPEL
+      const grav = gnd?.gravity
       for (let i = 0; i < N; i++) {
-        let fx = (hx[i] - x[i]) * K
-        let fy = (hy[i] - y[i]) * K
+        const fall = grav && loose[i] > now
+        let fx = fall ? 0 : (hx[i] - x[i]) * K
+        let fy = fall ? 0.6 : (hy[i] - y[i]) * K
         let b = 0
         if (on > 0.01) {
           const dx = x[i] - mx
@@ -267,6 +383,7 @@ export default function DotBust({ lit, sectionRef }) {
             fx += (dx / d) * f
             fy += (dy / d) * f
             b = (1 - d / REPEL) * 0.32 * on
+            if (grav && f > 1.2 && !fall) loose[i] = now + 1200 + Math.random() * 700
           }
         }
         const sd = Math.abs(hy[i] - scan)
@@ -275,10 +392,16 @@ export default function DotBust({ lit, sectionRef }) {
           if (sd < 3) fx += (Math.random() - 0.5) * 1.6
         }
         boost[i] = b
-        vx[i] = (vx[i] + fx) * DAMP
-        vy[i] = (vy[i] + fy) * DAMP
+        const damp = fall ? 0.985 : DAMP
+        vx[i] = (vx[i] + fx) * damp
+        vy[i] = (vy[i] + fy) * damp
         x[i] += vx[i]
         y[i] += vy[i]
+        if (fall && y[i] > grav.floorY) {
+          y[i] = grav.floorY
+          vy[i] *= -0.32
+          vx[i] *= 0.72
+        }
         moved = Math.max(moved, Math.abs(x[i] - hx[i]) + Math.abs(y[i] - hy[i]) + Math.abs(vx[i]) + Math.abs(vy[i]))
       }
       disturbed = moved > 0.3
@@ -298,6 +421,7 @@ export default function DotBust({ lit, sectionRef }) {
         const f = (1 - d / radius) * power
         vx[i] += (dx / (d || 1)) * f
         vy[i] += (dy / (d || 1)) * f
+        if (gnd?.gravity) loose[i] = performance.now() + 1400 + Math.random() * 800
       }
       disturbed = true
     }
@@ -305,6 +429,10 @@ export default function DotBust({ lit, sectionRef }) {
     const startGlitch = (now) => {
       glitch = { type: gType, t0: now, step: -1, bands: [], off: 0 }
       gType = (gType + 1) % 4
+      if (gnd?.glitch) {
+        gnd.glitch()
+        gkick()
+      }
       if (glitch.type === 2) {
         /* scatter: two bands of the bust kick sideways and spring back */
         for (let b = 0; b < 2; b++) {
@@ -315,14 +443,31 @@ export default function DotBust({ lit, sectionRef }) {
             if (hy[i] < by || hy[i] > by + h) continue
             vx[i] += dir * (5 + Math.random() * 7)
             vy[i] += (Math.random() - 0.5) * 2
+            if (gnd?.gravity) loose[i] = now + 900 + Math.random() * 600
           }
         }
         disturbed = true
       }
     }
 
-    /* the frame: the dot layer, with the glitch of the moment laid over it */
+    /* the frame: the bust, then where it meets the ground it fades out (sand, mist) or is cut (water) */
     const compose = (layer, now) => {
+      composeBust(layer, now)
+      const c = gnd?.cut
+      if (!c) return
+      ctx.globalCompositeOperation = 'destination-out'
+      const g = ctx.createLinearGradient(0, c.y - c.fade, 0, c.y)
+      g.addColorStop(0, 'rgba(0,0,0,0)')
+      g.addColorStop(1, 'rgba(0,0,0,1)')
+      ctx.fillStyle = g
+      ctx.fillRect(0, c.y - c.fade, W, c.fade)
+      ctx.fillStyle = '#000'
+      ctx.fillRect(0, c.y, W, H - c.y)
+      ctx.globalCompositeOperation = 'source-over'
+    }
+
+    /* the dot layer, with the glitch of the moment laid over it */
+    const composeBust = (layer, now) => {
       ctx.globalCompositeOperation = 'source-over'
       ctx.globalAlpha = 1
       ctx.clearRect(0, 0, W, H)
@@ -426,6 +571,7 @@ export default function DotBust({ lit, sectionRef }) {
       my += (py - my) * 0.6
       ton = inside ? 1 : 0
       kick()
+      gkick()
     }
     const onLeave = () => {
       ton = 0
@@ -435,7 +581,9 @@ export default function DotBust({ lit, sectionRef }) {
       const [px, py] = local(e)
       if (px < PAD || px > W - PAD || py < PAD || py > H) return
       burst(px, py, 96, 9)
+      gnd?.poke?.(px, py)
       kick()
+      gkick()
     }
 
     api.current = {
@@ -461,8 +609,16 @@ export default function DotBust({ lit, sectionRef }) {
     ro.observe(el)
     const io = new IntersectionObserver(([en]) => {
       inView = en.isIntersecting
-      if (inView) kick()
-      else clearTimeout(gTimer)
+      if (inView) {
+        kick()
+        gkick()
+      } else {
+        clearTimeout(gTimer)
+        clearTimeout(gWake)
+        cancelAnimationFrame(graf)
+        graf = 0
+        gRun = false
+      }
     })
     io.observe(el)
     sec.addEventListener('pointermove', onMove)
@@ -471,6 +627,10 @@ export default function DotBust({ lit, sectionRef }) {
     return () => {
       alive = false
       gld?.dispose()
+      gg?.dispose()
+      gcv?.remove()
+      cancelAnimationFrame(graf)
+      clearTimeout(gWake)
       ro.disconnect()
       io.disconnect()
       clearTimeout(timer)
@@ -481,7 +641,7 @@ export default function DotBust({ lit, sectionRef }) {
       el.removeEventListener('pointerdown', onDown)
       api.current = null
     }
-  }, [sectionRef])
+  }, [sectionRef, ground, PB])
 
   useEffect(() => {
     if (lit) api.current?.form()
@@ -498,7 +658,7 @@ export default function DotBust({ lit, sectionRef }) {
         ref={cvRef}
         aria-hidden="true"
         className="pointer-events-none absolute"
-        style={{ left: -PAD, top: -PAD, width: `calc(100% + ${PAD * 2}px)`, height: `calc(100% + ${PAD * 2}px)` }}
+        style={{ left: -PAD, top: -PAD, width: `calc(100% + ${PAD * 2}px)`, height: `calc(100% + ${PAD + PB}px)` }}
       />
       <span aria-hidden="true" className="v-dotbust__motes">
         {Array.from({ length: 12 }, (_, i) => (

@@ -4,6 +4,7 @@ import bust from '../assets/bio-bust.webp'
 import { reducedMotion } from './motion'
 import { Arrow } from './v2/Section'
 import DotBust from './v2/DotBust'
+import { GROUND_NAMES } from './v2/bustGrounds'
 import { useDotField } from './v2/useDotField'
 
 const FALL = 900
@@ -182,12 +183,63 @@ function Float({ depth, delay, lit, className = '', children }) {
   )
 }
 
+/* ?bust=sand|water|plinth|mist picks what the bust stands on, and shows a picker to compare them */
+const readGround = () => {
+  try {
+    const g = new URLSearchParams(window.location.search).get('bust')
+    return GROUND_NAMES.includes(g) ? g : null
+  } catch {
+    return null
+  }
+}
+const GROUND_LABEL = { none: 'None', sand: 'Sand', water: 'Water', plinth: 'Plinth', mist: 'Mist' }
+/* the room each ground needs under the bust's box */
+const ROOM = { sand: 40, water: 64, plinth: 100, mist: 70 }
+
+function GroundPicker({ value, onChange }) {
+  return (
+    <div className="v-stagewait pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4 lg:bottom-6 lg:justify-end lg:px-6">
+      <div
+        role="radiogroup"
+        aria-label="What the bust stands on"
+        className="pointer-events-auto flex max-w-full gap-1 overflow-x-auto rounded-full border border-white/10 bg-black p-1 shadow-[0_10px_40px_rgba(0,0,0,0.6)]"
+      >
+        {GROUND_NAMES.map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={value === n}
+            onClick={() => onChange(n)}
+            className={`h-9 shrink-0 rounded-full px-4 text-[13px] font-medium transition-colors ${
+              value === n ? 'bg-ink text-black' : 'text-fg2 hover:bg-white/10 hover:text-ink'
+            }`}
+          >
+            {GROUND_LABEL[n]}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function Hero() {
   const sectionRef = useRef(null)
   const skyRef = useRef(null)
   const targetRef = useRef(null)
   const dotsRef = useRef(null)
   const [lit, setLit] = useState(false)
+  const [picked, setPicked] = useState(readGround)
+  const ground = picked || 'none'
+  const grounded = ground !== 'none'
+  const pick = (n) => {
+    setPicked(n)
+    try {
+      window.history.replaceState(null, '', `?bust=${n}${window.location.hash}`)
+    } catch {
+      /* the picker still works without the URL */
+    }
+  }
   const time = useYerevanTime()
   useStageIgnite(sectionRef, skyRef, targetRef, setLit)
   // the nav and the page rails wait for the impact too
@@ -242,11 +294,18 @@ export default function Hero() {
       </div>
 
       {/* the stage */}
-      <div className="relative mx-auto mt-2 h-[440px] w-full max-w-[1100px] md:-mt-3 lg:h-[clamp(520px,40vw,560px)]">
-        <div aria-hidden="true" className="v-hero__pool" />
-        <div data-depth="-4" className="absolute inset-x-0 bottom-0 z-[2] flex justify-center">
-          <div ref={targetRef} className="v-dotbust">
-            <DotBust lit={lit} sectionRef={sectionRef} />
+      <div
+        className={`relative mx-auto mt-2 w-full max-w-[1100px] md:-mt-3 ${
+          grounded
+            ? 'h-[calc(404px+var(--room))] lg:h-[calc(clamp(520px,40vw,560px)-38px+var(--room))]'
+            : 'h-[440px] lg:h-[clamp(520px,40vw,560px)]'
+        }`}
+        style={grounded ? { '--room': `${ROOM[ground]}px` } : undefined}
+      >
+        <div aria-hidden="true" className={`v-hero__pool${grounded ? ' v-hero__pool--ground' : ''}`} />
+        <div data-depth="-4" className={`absolute inset-x-0 z-[2] flex justify-center ${grounded ? 'bottom-[var(--room)]' : 'bottom-0'}`}>
+          <div ref={targetRef} className={`v-dotbust${grounded ? ' v-dotbust--ground' : ''}`}>
+            <DotBust lit={lit} sectionRef={sectionRef} ground={ground} />
           </div>
         </div>
 
@@ -308,6 +367,7 @@ export default function Hero() {
           </div>
         </Float>
       </div>
+      {picked && <GroundPicker value={ground} onChange={pick} />}
     </section>
   )
 }
