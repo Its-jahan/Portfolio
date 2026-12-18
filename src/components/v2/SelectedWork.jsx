@@ -35,7 +35,7 @@ function Card({ p, i, anim }) {
         <span className="font-mono text-[11px] text-subtle">{p.id}</span>
       </div>
 
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[15px] bg-[#0f0f14] ring-1 ring-white/[0.06]">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-[15px] bg-black ring-1 ring-white/[0.06]">
         {portrait ? (
           <>
             <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_100%,rgba(255,255,255,0.158),transparent_70%)]" />
@@ -64,7 +64,7 @@ function Card({ p, i, anim }) {
             Video
           </span>
         )}
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgba(12,12,16,0.5))]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgba(0,0,0,0.5))]" />
       </div>
 
       <div className="flex flex-1 items-end justify-between gap-4 px-2.5 pb-2 pt-4">

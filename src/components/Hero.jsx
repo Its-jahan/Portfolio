@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import waxSeal from '../assets/Stamped.svg'
+import bust from '../assets/bio-bust.webp'
 import { reducedMotion } from './motion'
 import { Arrow } from './v2/Section'
 import DotBust from './v2/DotBust'
@@ -102,15 +103,18 @@ function useStageIgnite(sectionRef, skyRef, targetRef, setLit) {
       hitTimer = setTimeout(() => setLit(true), HIT)
     }
 
-    // wait for fonts so the layout (and the landing point) has settled
+    /* the light only falls once the fonts and the bust are ready, so everything appears complete at
+       the impact; on a slow connection it falls anyway after 2.5 s */
     let started = false
     const go = () => {
       if (started) return
       started = true
-      requestAnimationFrame(() => setTimeout(run, 260))
+      requestAnimationFrame(() => setTimeout(run, 160))
     }
-    ;(document.fonts?.ready ?? Promise.resolve()).then(go)
-    const fallback = setTimeout(go, 1200)
+    const img = new Image()
+    img.src = bust
+    Promise.all([document.fonts?.ready ?? Promise.resolve(), img.decode().catch(() => {})]).then(go)
+    const fallback = setTimeout(go, 2500)
     return () => {
       clearTimeout(fallback)
       clearTimeout(hitTimer)
@@ -164,7 +168,7 @@ function Float({ depth, delay, lit, className = '', children }) {
   return (
     <div data-depth={depth} data-quiet className={`absolute z-[4] ${className}`}>
       <div
-        className="v-panel v-light !rounded-[18px] bg-[rgba(14,14,19,0.78)] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_24px_50px_-24px_rgba(0,0,0,0.95)] backdrop-blur-[16px]"
+        className="v-panel v-light !rounded-[18px] bg-[rgba(0,0,0,0.78)] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_24px_50px_-24px_rgba(0,0,0,0.95)] backdrop-blur-[16px]"
         style={{
           opacity: lit ? 1 : 0,
           transform: lit ? 'none' : 'translateY(18px) scale(0.96)',
@@ -186,13 +190,16 @@ export default function Hero() {
   const [lit, setLit] = useState(false)
   const time = useYerevanTime()
   useStageIgnite(sectionRef, skyRef, targetRef, setLit)
+  // the nav and the page rails wait for the impact too
+  useEffect(() => {
+    if (lit) document.documentElement.dataset.stage = 'lit'
+  }, [lit])
   useParallax(sectionRef)
   useDotField(sectionRef, dotsRef, targetRef, lit)
 
   return (
     <section ref={sectionRef} className="v-hero relative overflow-hidden" data-lit={lit ? '1' : '0'}>
-      {/* backdrop: a bloom from above, the spotlight, the dot field */}
-      <div aria-hidden="true" className="v-hero__bloom" />
+      {/* backdrop: the spotlight and the dot field */}
       <div aria-hidden="true" className="v-hero__beam" />
       <canvas ref={dotsRef} aria-hidden="true" className="v-hero__dots" />
 
@@ -251,9 +258,9 @@ export default function Hero() {
           <div className="mt-3 flex gap-2">
             {[
               ['#000000', 'Page'],
-              ['#0C0C10', 'Panel'],
-              ['#FFFFFF', 'White'],
+              ['#5C5C66', 'Subtle'],
               ['#A1A1AA', 'Silver'],
+              ['#FFFFFF', 'White'],
             ].map(([hex, name]) => (
               <div key={hex} className="text-left">
                 <span

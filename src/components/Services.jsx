@@ -31,7 +31,7 @@ const services = [
 
 function AiTile() {
   return (
-    <div className="relative flex size-full items-center justify-center bg-[radial-gradient(80%_70%_at_50%_30%,rgba(255,255,255,0.099),transparent_70%),#0f0f14]">
+    <div className="relative flex size-full items-center justify-center bg-[radial-gradient(80%_70%_at_50%_30%,rgba(255,255,255,0.099),transparent_70%),#000]">
       {/* back tile: graphite, ChatGPT knot */}
       <div className="absolute left-[calc(50%-74px)] top-[calc(50%-14px)] flex size-[68px] -rotate-[10deg] items-center justify-center rounded-[18px] bg-gradient-to-br from-[#34343d] to-[#18181e] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.06),0_14px_26px_-10px_rgba(0,0,0,0.9)]">
         <img src={chatgptLogo} alt="" className="size-9 opacity-90" />
@@ -66,7 +66,7 @@ export default function Services() {
                     className="size-full object-cover brightness-[0.92] transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
                   />
                 )}
-                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(12,12,16,0.55))]" />
+                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(0,0,0,0.55))]" />
                 <span className="absolute left-3 top-3 font-mono text-[11px] text-white/60">0{si + 1}</span>
               </div>
               <div className="flex flex-col gap-2 px-3 pb-4 pt-5">

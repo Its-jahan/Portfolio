@@ -4,8 +4,8 @@ import { reducedMotion } from '../motion'
 
 /* The hero bust, drawn in points of light: the photo is sampled on a fine hex grid and every sample
    becomes a dot, larger and brighter where the marble is lit (a halftone in the hero's dot language).
-   Before the stage lights up, the dots hang as a dim cloud of dust. When the falling light hits the
-   head they stream in and settle into the face, head first. The pointer pushes dots aside and they
+   Nothing is drawn before the stage lights up. When the falling light hits the head, the dots burst
+   out of the point of impact and fly to their places, the head first. The pointer pushes dots aside and they
    spring back; a tap scatters them. Every 4 seconds one of four glitches runs: a slice shift, a colour
    split, a scatter and a scan line. A few motes drift up through the light (CSS, off the main thread).
    The canvas is only redrawn while something moves: at rest the frame loop stops entirely.
@@ -145,11 +145,13 @@ export default function DotBust({ lit, sectionRef }) {
         hx[i] = pts[i * 3]
         hy[i] = pts[i * 3 + 1]
         val[i] = pts[i * 3 + 2]
-        /* the dust the bust condenses from: a loose cloud around where each dot will land */
-        sx[i] = hx[i] + gauss() * 92
-        sy[i] = hy[i] + gauss() * 70 - 26
-        dl[i] = (Math.hypot(hx[i] - headX, hy[i] - headY) / far) * SPREAD + Math.random() * 220
-        curl[i] = gauss() * 34
+        /* every dot leaves from the point of impact, a little apart, the nearest first */
+        const a = Math.random() * TAU
+        const r = Math.random() * 16
+        sx[i] = headX + Math.cos(a) * r
+        sy[i] = headY + Math.sin(a) * r
+        dl[i] = (Math.hypot(hx[i] - headX, hy[i] - headY) / far) * SPREAD + Math.random() * 160
+        curl[i] = gauss() * 56
       }
       const settled = mode === 'live' || still
       x.set(settled ? hx : sx)
@@ -206,14 +208,7 @@ export default function DotBust({ lit, sectionRef }) {
 
     /* one step of the particles: dust drifting, the bust forming, or springs pulling dots home */
     const step = (now) => {
-      if (mode === 'wait') {
-        const t = now / 1000
-        for (let i = 0; i < N; i++) {
-          x[i] = sx[i] + Math.sin(t * 0.9 + i * 0.37) * 3
-          y[i] = sy[i] + Math.cos(t * 0.7 + i * 0.21) * 3 - t * 2
-        }
-        return 0.16
-      }
+      if (mode === 'wait') return 0
       if (mode === 'form') {
         if (formMul.length !== N) formMul = new Float32Array(N)
         for (let i = 0; i < N; i++) {
@@ -225,8 +220,8 @@ export default function DotBust({ lit, sectionRef }) {
           const dlen = Math.hypot(dx, dy) || 1
           x[i] = sx[i] + dx * e - (dy / dlen) * bend
           y[i] = sy[i] + dy * e + (dx / dlen) * bend
-          formMul[i] = 0.16 + 0.84 * e
-          boost[i] = Math.sin(k * Math.PI) * 0.1
+          formMul[i] = k > 0 ? 0.25 + 0.75 * e : 0
+          boost[i] = k > 0 ? Math.sin(k * Math.PI) * 0.12 : 0
         }
         if (now >= formEnd) {
           mode = 'live'
@@ -377,12 +372,16 @@ export default function DotBust({ lit, sectionRef }) {
     const tick = (now) => {
       raf = 0
       if (!ctx || !inView) return
+      if (mode === 'wait') {
+        ctx.clearRect(0, 0, W, H)
+        return
+      }
       on += (ton - on) * 0.12
       if (mode === 'live' && now >= nextGlitch && !glitch) {
         startGlitch(now)
         nextGlitch = now + GLITCH_EVERY
       }
-      const moving = mode !== 'live' || disturbed || on > 0.01 || ton > 0 || (glitch && glitch.type >= 2)
+      const moving = mode === 'form' || disturbed || on > 0.01 || ton > 0 || (glitch && glitch.type >= 2)
       let layer = rest
       if (moving) {
         const m = step(now)

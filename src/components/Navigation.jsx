@@ -95,7 +95,7 @@ function VersionSwitch() {
         role="menu"
         aria-label="Site version"
         onKeyDown={onMenuKey}
-        className="absolute right-0 top-[calc(100%+16px)] w-[264px] origin-top-right rounded-[18px] bg-[#141419] p-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09),0_24px_56px_-20px_rgba(0,0,0,0.95)]"
+        className="absolute right-0 top-[calc(100%+16px)] w-[264px] origin-top-right rounded-[18px] bg-black p-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09),0_24px_56px_-20px_rgba(0,0,0,0.95)]"
         style={{
           opacity: open ? 1 : 0,
           transform: open ? 'none' : 'translateY(-6px) scale(0.96)',
@@ -284,11 +284,11 @@ export default function Navigation() {
     <>
       <div className="h-20" />
       {/* the bar lines up with the page: its avatar and its last button sit on the sections' content edges */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 pt-3">
+      <div className="v-stagewait pointer-events-none fixed inset-x-0 top-0 z-50 pt-3">
         <div className="mx-auto w-full max-w-[1240px] px-[calc(clamp(20px,4vw,48px)-8px)]">
           <nav
             aria-label="Main"
-            className="pointer-events-auto relative grid h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-full bg-[rgba(24,24,29,0.72)] px-2 [-webkit-backdrop-filter:blur(28px)_saturate(1.6)] [backdrop-filter:blur(28px)_saturate(1.6)] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+            className="pointer-events-auto relative grid h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-full bg-[rgba(0,0,0,0.72)] px-2 [-webkit-backdrop-filter:blur(28px)_saturate(1.6)] [backdrop-filter:blur(28px)_saturate(1.6)] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
             style={{
               boxShadow: scrolled || menu
                 ? 'inset 0 0 0 1px rgba(255,255,255,0.08), 0 18px 44px -18px rgba(0,0,0,0.95)'
@@ -375,7 +375,7 @@ export default function Navigation() {
               id="nav-menu"
               ref={panel}
               inert={!menu}
-              className="absolute inset-x-0 top-[calc(100%+8px)] origin-top rounded-[24px] bg-[#141419] p-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09),0_28px_60px_-24px_rgba(0,0,0,0.95)] lg:hidden"
+              className="absolute inset-x-0 top-[calc(100%+8px)] origin-top rounded-[24px] bg-black p-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09),0_28px_60px_-24px_rgba(0,0,0,0.95)] lg:hidden"
               style={{
                 opacity: menu ? 1 : 0,
                 transform: menu ? 'none' : 'translateY(-8px) scale(0.98)',
