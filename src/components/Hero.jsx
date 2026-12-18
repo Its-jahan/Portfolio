@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import waxSeal from '../assets/Stamped.svg'
-import { StatueGlitch } from './Bio'
 import { reducedMotion } from './motion'
 import { Arrow } from './v2/Section'
+import DotBust from './v2/DotBust'
 import { useDotField } from './v2/useDotField'
 
 const FALL = 900
@@ -238,8 +238,8 @@ export default function Hero() {
       <div className="relative mx-auto mt-2 h-[440px] w-full max-w-[1100px] md:-mt-3 lg:h-[clamp(520px,40vw,560px)]">
         <div aria-hidden="true" className="v-hero__pool" />
         <div data-depth="-4" className="absolute inset-x-0 bottom-0 z-[2] flex justify-center">
-          <div ref={targetRef} className="v-hero__bust origin-bottom">
-            <StatueGlitch decor={false} />
+          <div ref={targetRef} className="v-dotbust">
+            <DotBust lit={lit} sectionRef={sectionRef} />
           </div>
         </div>
 

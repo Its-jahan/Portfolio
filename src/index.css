@@ -127,6 +127,11 @@ body {
   padding: 0 15px;
   font-size: 13px;
 }
+.v-btn--nav {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 14px;
+}
 /* ghost pill: frosted white tint */
 .v-btn-ghost {
   display: inline-flex;
@@ -140,8 +145,9 @@ body {
   white-space: nowrap;
   color: #fff;
   background: rgba(255, 255, 255, 0.08);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
   transition: background 0.25s var(--ease), transform 0.35s var(--spring);
 }
 .v-btn-ghost:hover {
@@ -1042,7 +1048,9 @@ html {
 
 /* ── v2 hero: a lit stage ──────────────────────────────────────── */
 .v-hero__in {
-  animation: v-hi-up 1100ms var(--hie) var(--d, 0ms) both;
+  /* backwards, not both: a filter left on the wrapper after the entrance would stop the
+     backdrop blur of the buttons inside it from seeing the page behind */
+  animation: v-hi-up 1100ms var(--hie) var(--d, 0ms) backwards;
 }
 @keyframes v-hi-up {
   from {
@@ -1121,6 +1129,61 @@ html {
 }
 .v-hero[data-lit="1"] .v-hero__bust {
   filter: brightness(1) saturate(1) contrast(1);
+}
+/* the bust in points of light: same footprint as the old photo (276 × 378, scaled 1.32 / 1.08) */
+.v-dotbust {
+  width: 364px;
+  height: 500px;
+  touch-action: pan-y;
+}
+@media (max-width: 1023px) {
+  .v-dotbust {
+    width: 298px;
+    height: 408px;
+  }
+}
+/* motes rising through the light: transform and opacity only, so they run on the compositor */
+.v-dotbust__motes {
+  position: absolute;
+  inset: 0 6%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s var(--hie);
+}
+.v-hero[data-lit="1"] .v-dotbust__motes {
+  opacity: 1;
+}
+.v-dotbust__motes i {
+  position: absolute;
+  left: var(--x);
+  bottom: 4%;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #f4f4f6;
+  opacity: 0;
+  animation: v-mote var(--t) linear var(--d) infinite;
+}
+@keyframes v-mote {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.55;
+  }
+  75% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate3d(var(--sway), -420px, 0);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-dotbust__motes {
+    display: none;
+  }
 }
 @media (max-width: 1023px) {
   .v-hero__bust {
