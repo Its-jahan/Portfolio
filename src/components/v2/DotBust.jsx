@@ -90,7 +90,8 @@ export default function DotBust({ lit, sectionRef, ground = 'none' }) {
     }
 
     const build = () => {
-      if (!img || !alive) return
+      /* the first resize can come before the photo has loaded */
+      if (!img?.naturalWidth || !alive) return
       bw = el.clientWidth
       bh = el.clientHeight
       if (!bw || !bh) return
